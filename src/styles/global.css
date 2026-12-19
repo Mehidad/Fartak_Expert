@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/*
+  توکن‌های تم فرتاک — همه رنگ‌ها از طرح طراح نمونه‌برداری شده‌اند.
+  در Tailwind نسخه ۴ هر متغیر --color-xxx به‌صورت خودکار یک کلاس می‌سازد:
+  مثلا --color-brand-700  ->  bg-brand-700 ، text-brand-700 ، border-brand-700 ...
+*/
+@theme {
+  --font-sans: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+
+  /* سبز برند (دکمه‌ها، آیکون‌ها، درصدها) */
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #e7f2e8;
+  --color-brand-200: #c6e1d2;
+  --color-brand-300: #9dcbaf;
+  --color-brand-400: #6baf87;
+  --color-brand-500: #3f9165;
+  --color-brand-600: #2a7a53;
+  --color-brand-700: #19623f; /* سبز اصلی دکمه‌ها (نمونه‌برداری از دکمه «تأیید بازدید») */
+  --color-brand-800: #17523a;
+  --color-brand-900: #12402c;
+  --color-brand-950: #0c2f20;
+
+  /* طلایی/کهربایی (هشدارها و بج‌ها) */
+  --color-gold-50: #fff8e7;
+  --color-gold-100: #fff4dc; /* پس‌زمینه بج «۳ مورد» */
+  --color-gold-200: #f7e3b0;
+  --color-gold-300: #ecc978;
+  --color-gold-400: #d3ac45; /* ابتدای گرادیان نوار پیشرفت */
+  --color-gold-500: #bd9738;
+  --color-gold-600: #9c7c2e;
+  --color-gold-700: #7d6326;
+
+  /* متن و سطوح */
+  --color-ink: #182720; /* متن اصلی روی کارت سفید */
+  --color-muted: #7d8b81; /* متن ثانویه */
+  --color-surface: #f7f7f2; /* پس‌زمینه صفحه */
+}
+
+/* استایل پایه کل اپ */
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
