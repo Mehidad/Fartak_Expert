@@ -2,8 +2,8 @@
   App = ریشه اپ.
 
   ساختار: AuthProvider (توکن و نقش) → Shell (هدر + صفحه جاری با hash-router + ناوبری پایین).
-  صفحه‌ها: داشبورد (/dashboard)، همه پرونده‌ها (/files)، پیام‌ها (/notifications)،
-  بازدیدها و راهنمای کشت فعلاً «به‌زودی» (فاز بعدی بک‌اند).
+  صفحه‌ها: داشبورد (/dashboard)، همه پرونده‌ها (/files)، جزئیات پرونده (/file/{id})،
+  پیام‌ها (/notifications)، بازدیدها و راهنمای کشت فعلاً «به‌زودی» (فاز بعدی بک‌اند).
 */
 import { useEffect, useState } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
@@ -11,6 +11,7 @@ import AppHeader from './components/layout/AppHeader.jsx'
 import BottomNav from './components/layout/BottomNav.jsx'
 import DashboardScreen from './features/dashboard/DashboardScreen.jsx'
 import FilesScreen from './features/files/FilesScreen.jsx'
+import FileDetailsScreen from './features/files/FileDetailsScreen.jsx'
 import NotificationsScreen from './features/notifications/NotificationsScreen.jsx'
 import PlaceholderScreen from './features/misc/PlaceholderScreen.jsx'
 import AccessDenied from './features/misc/AccessDenied.jsx'
@@ -55,21 +56,26 @@ function Shell() {
   if (status === 'anon') return <AccessDenied mode="anon" />
 
   let screen
-  switch (route) {
-    case '/files':
-      screen = <FilesScreen />
-      break
-    case '/notifications':
-      screen = <NotificationsScreen />
-      break
-    case '/visits':
-      screen = <PlaceholderScreen title="بازدیدها" description="ثبت و برنامه‌ریزی بازدید مزارع در فاز بعدی بک‌اند آماده می‌شود." />
-      break
-    case '/guide':
-      screen = <PlaceholderScreen title="راهنمای کشت" description="راهنمای مرحله‌به‌مرحله کشت محصولات در نسخه بعدی اضافه می‌شود." />
-      break
-    default:
-      screen = <DashboardScreen />
+  if (route.startsWith('/file/')) {
+    /* #/file/{id} — صفحه جزئیات پرونده */
+    screen = <FileDetailsScreen id={route.slice('/file/'.length)} />
+  } else {
+    switch (route) {
+      case '/files':
+        screen = <FilesScreen />
+        break
+      case '/notifications':
+        screen = <NotificationsScreen />
+        break
+      case '/visits':
+        screen = <PlaceholderScreen title="بازدیدها" description="ثبت و برنامه‌ریزی بازدید مزارع در فاز بعدی بک‌اند آماده می‌شود." />
+        break
+      case '/guide':
+        screen = <PlaceholderScreen title="راهنمای کشت" description="راهنمای مرحله‌به‌مرحله کشت محصولات در نسخه بعدی اضافه می‌شود." />
+        break
+      default:
+        screen = <DashboardScreen />
+    }
   }
 
   return (
