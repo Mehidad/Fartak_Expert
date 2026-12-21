@@ -1,28 +1,38 @@
 /*
   FileDetailsScreen — صفحه جزئیات پرونده (مسیر: #/file/{id})
-  نسخه اول از روی فیلدهای لیست ساخته شده (بک‌اند هنوز endpoint اختصاصی
-  جزئیات کارشناس ندارد — در فاز بعدی فقط منبع داده عوض می‌شود).
-  بالای صفحه Stepper قرار دارد: وضعیت فعلی پرونده در چرخه بررسی کارشناس.
+  به‌روزرسانی دقیق مطابق فریم «جزئیات پرونده» فیگما:
+  - داده از GET /api/experts/me/requests/{id} (endpoint جزئیات؛ تا آماده شدن، provider از لیست می‌سازد)
+  - سربرگ: دکمه بک راست + عنوان وسط + بج کد رهگیری چپ (مثل فیگما)
+  - Stepper مراحل پرونده: بررسی درخواست ← اطلاعات کشاورز ← بازدید مزرعه ← ثبت وضعیت
+  - ردیف‌های نوع محصول / تاریخ کاشت / مختصات وقتی بک‌اند بدهد خودکار ظاهر می‌شوند
+  - نوار اکشن پایین: «ثبت بازدید» (ورود به ویزارد ۴ فرمی) + «مسیریابی»
 */
 import { useEffect, useState } from 'react'
-import { ArrowLeft, User, Phone, MapPin, Wheat, Layers, FileText } from 'lucide-react'
+import { ArrowLeft, User, Phone, MapPin, Wheat, Layers, FileText, Navigation, CalendarPlus } from 'lucide-react'
 import Stepper from '../../components/ui/Stepper.jsx'
-import { Badge } from '../../components/ui'
+import { Badge, Button } from '../../components/ui'
 import { data } from '../../lib/provider'
-import { fa, faNum, faMobile, faDate, faDateTime } from '../../utils/format'
+import { fa, faNum, faMobile, faDigits, faDate, faDateTime } from '../../utils/format'
 
 /*
-  مراحل بررسی پرونده توسط کارشناس — مطابق فریم‌های فیگما
-  (بررسی درخواست ← زمان بازدید ← چک‌لیست بازدید ← ثبت وضعیت).
-  نگاشت statusCode → مرحله فعلاً موقت است؛ در فاز بعدی با جدول وضعیت‌های
-  بک‌اند دقیق می‌شود.
+  مراحل بررسی پرونده توسط کارشناس — چیدمان فیگما «جزئیات پرونده»:
+  بررسی درخواست ← اطلاعات کشاورز ← بازدید مزرعه ← ثبت وضعیت.
+  نگاشت statusCode → مرحله: پرونده‌ی تازه‌تخصیص در «بررسی درخواست» است؛
+  بعد از تأیید اطلاعات در «اطلاعات کشاورز»؛ با ست‌شدن زمان در «بازدید مزرعه» و
+  پس از ثبت گزارش در «ثبت وضعیت».
 */
-const FLOW_STEPS = ['بررسی درخواست', 'زمان بازدید', 'چک‌لیست بازدید', 'ثبت وضعیت']
-const STAGE_BY_STATUS = {
-  assigned: 0,
-  visit_scheduled: 1,
-  in_visit: 2,
-  reporting: 3,
+const FLOW_STEPS = ['بررسی درخواست', 'اطلاعات کشاورز', 'بازدید مزرعه', 'ثبت وضعیت']
+function stageOf(r) {
+  switch (r.statusCode) {
+    case 'visit_scheduled':
+      return r.nextVisitAtUtc ? 2 : 1
+    case 'in_visit':
+      return 2
+    case 'reporting':
+      return 3
+    default:
+      return 0
+  }
 }
 
 export default function FileDetailsScreen({ id }) {
@@ -32,15 +42,8 @@ export default function FileDetailsScreen({ id }) {
     let alive = true
     ;(async () => {
       try {
-        /* نسخه اول: پیدا کردن پرونده بین همه پرونده‌ها (endpoint جزئیات در فاز بعد) */
-        const res = await data.myRequests(1, 100)
-        const request = res.items.find((r) => String(r.id) === String(id)) ?? null
-        if (!alive) return
-        if (!request) {
-          setState({ loading: false, request: null, error: new Error('پرونده پیدا نشد') })
-        } else {
-          setState({ loading: false, request, error: null })
-        }
+        const request = await data.fileDetail(id)
+        if (alive) setState({ loading: false, request, error: null })
       } catch (error) {
         if (alive) setState({ loading: false, request: null, error })
       }
@@ -65,12 +68,16 @@ export default function FileDetailsScreen({ id }) {
   }
 
   const r = state.request
-  const stage = STAGE_BY_STATUS[r.statusCode] ?? 0
+  const stage = stageOf(r)
+  const hasCoords = r.latitude != null && r.longitude != null
+  const mapsUrl = hasCoords
+    ? `https://www.google.com/maps/search/?api=1&query=${r.latitude},${r.longitude}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.landAddress ?? '')}`
 
   return (
     <>
-      {/* سربرگ مثل فریم «جزئیات پرونده» فیگما: دکمه بازگشت + عنوان + کد رهگیری */}
-      <div className="flex items-start justify-between gap-3">
+      {/* سربرگ فریم فیگما: دکمه بک راست + عنوان وسط + بج کد رهگیری چپ */}
+      <div className="flex items-center justify-between gap-3">
         <a
           href="#/files"
           aria-label="بازگشت"
@@ -78,27 +85,23 @@ export default function FileDetailsScreen({ id }) {
         >
           <ArrowLeft className="size-5" />
         </a>
-        <div className="text-right">
-          <div className="flex items-center justify-end gap-2">
-            <h1 className="text-lg font-black">جزئیات پرونده</h1>
-            <Badge tone="green" className="font-mono" dir="ltr">{r.trackingCode}</Badge>
-          </div>
-          <p className="mt-1 text-xs text-muted">اطلاعات کشاورز، مزرعه و درخواست حمایت را بررسی کنید.</p>
-        </div>
+        <h1 className="text-lg font-black">جزئیات پرونده</h1>
+        <Badge tone="green" className="max-w-40 truncate font-mono" dir="ltr">{r.trackingCode}</Badge>
       </div>
+      <p className="mt-1.5 text-right text-xs leading-relaxed text-muted">اطلاعات کشاورز، مزرعه و درخواست‌های حمایت را بررسی کنید.</p>
 
-      {/* نوار مراحل — همان استپری که در همه صفحه‌های چندمرحله‌ای استفاده می‌شود */}
+      {/* نوار مراحل — وضعیت فعلی پرونده در جریان بررسی کارشناس */}
       <Stepper
         title={`مرحله ${FLOW_STEPS[stage]}`}
         steps={FLOW_STEPS}
         activeIndex={stage}
         className="mt-4"
-        trailing={{ label: 'نمایش مرحله کشاورز' }}
+        trailing={{ label: 'ثبت بازدید', href: `#/visit/${r.id}` }}
       />
 
       {/* اطلاعات کشاورز */}
       <section className="mt-4 rounded-3xl bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-start gap-2.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700">
             <User className="size-5" />
           </span>
@@ -109,6 +112,7 @@ export default function FileDetailsScreen({ id }) {
         </div>
         <div className="mt-2">
           <Row label="نام و نام خانوادگی">{r.farmerFullName}</Row>
+          {r.farmerNationalId && <Row label="کد ملی">{faDigits(r.farmerNationalId)}</Row>}
           <Row label="تلفن همراه">
             <a href={`tel:${r.farmerMobile}`} className="inline-flex items-center gap-1.5 font-mono text-brand-700" dir="ltr">
               <Phone className="size-3.5" />
@@ -121,19 +125,19 @@ export default function FileDetailsScreen({ id }) {
               {r.landAddress}
             </span>
           </Row>
-          <Row label="تاریخ ثبت">{faDate(r.createdAtUtc)}</Row>
+          <Row label="تاریخ ثبت" last>{faDate(r.createdAtUtc)}</Row>
         </div>
       </section>
 
       {/* مزرعه و درخواست */}
       <section className="mt-3 rounded-3xl bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-start gap-2.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-100 text-gold-600">
             <Wheat className="size-5" />
           </span>
           <div className="text-right">
             <h2 className="text-sm font-black">مزرعه و درخواست</h2>
-            <p className="text-[11px] text-muted">مساحت زمین و نیازهای اعلام‌شده</p>
+            <p className="text-[11px] text-muted">مساحت زمین، محصول و نیازهای اعلام‌شده</p>
           </div>
         </div>
         <div className="mt-2">
@@ -144,16 +148,16 @@ export default function FileDetailsScreen({ id }) {
             </span>
           </Row>
           <Row label="مساحت گندم">{faNum(r.wheatAreaHectares)} هکتار</Row>
+          {/* فیلدهای اختصاصی جزئیات — تا وقتی بک‌اند نداده باشد مخفی می‌مانند */}
+          {r.cropTitle && <Row label="نوع محصول">{r.cropTitle}</Row>}
+          {r.plantedAtUtc && <Row label="تاریخ کاشت">{faDate(r.plantedAtUtc)}</Row>}
+          {hasCoords && (
+            <Row label="مختصات جغرافیایی">
+              <span className="font-mono text-xs" dir="ltr">{r.latitude}, {r.longitude}</span>
+            </Row>
+          )}
           <Row label="نیازهای اعلام‌شده">
-            {r.needTitles?.length > 0 ? (
-              <span className="flex flex-wrap gap-1.5">
-                {r.needTitles.map((n) => (
-                  <Badge key={n} tone="gray">{n}</Badge>
-                ))}
-              </span>
-            ) : (
-              '—'
-            )}
+            {r.needTitles?.length > 0 ? r.needTitles.join('، ') : '—'}
           </Row>
           <Row label="وضعیت فعلی">
             <span className="inline-flex items-center gap-1.5">
@@ -161,12 +165,23 @@ export default function FileDetailsScreen({ id }) {
               {r.statusTitle}
             </span>
           </Row>
+          {r.nextVisitAtUtc && <Row label="زمان بازدید ثبت‌شده">{faDateTime(r.nextVisitAtUtc)}</Row>}
           <Row label="تاریخ تخصیص">{faDateTime(r.assignedAtUtc)}</Row>
-          <Row label="کد رهگیری">
+          <Row label="کد رهگیری" last>
             <span className="font-mono" dir="ltr">{r.trackingCode}</span>
           </Row>
         </div>
       </section>
+
+      {/* نوار اکشن — ورود به جریان ثبت بازدید + مسیریابی */}
+      <div className="mt-4 grid gap-2">
+        <Button variant="primary" full size="lg" icon={CalendarPlus} onClick={() => (window.location.hash = `#/visit/${r.id}`)}>
+          ثبت بازدید
+        </Button>
+        <Button variant="secondary" full icon={Navigation} onClick={() => window.open(mapsUrl, '_blank')}>
+          مسیریابی مزرعه
+        </Button>
+      </div>
     </>
   )
 }
