@@ -1,0 +1,99 @@
+const KEYS = {
+  access: 'fartak.accessToken',
+  refresh: 'fartak.refreshToken',
+  role: 'fartak.role',
+  fullName: 'fartak.fullName',
+}
+
+/* اسم‌های مختلفی که پارامتر توکن در URL ممکن است داشته باشد */
+const TOKEN_URL_KEYS = ['token', 'access_token', 'accessToken']
+
+export function setTokens({ accessToken, refreshToken }) {
+  if (accessToken) localStorage.setItem(KEYS.access, accessToken)
+  if (refreshToken) localStorage.setItem(KEYS.refresh, refreshToken)
+}
+
+export const getAccessToken = () => localStorage.getItem(KEYS.access)
+export const getRefreshToken = () => localStorage.getItem(KEYS.refresh)
+export const getHandoffRole = () => localStorage.getItem(KEYS.role)
+export const getHandoffFullName = () => localStorage.getItem(KEYS.fullName)
+
+export const clearTokens = () => {
+  localStorage.removeItem(KEYS.access)
+  localStorage.removeItem(KEYS.refresh)
+  localStorage.removeItem(KEYS.role)
+  localStorage.removeItem(KEYS.fullName)
+}
+
+/*
+  هندآف استاندارد فرتاک — فرمت سایت اصلی:
+  http://localhost:5173/#at=<accessToken>&rt=<refreshToken>&role=Expert&name=<نام>
+  توکن‌ها داخل hash هستند (نه query) و فقط یک بار باید خوانده و پاک شوند.
+*/
+function captureHandoff() {
+  const hash = window.location.hash
+  if (!hash || hash.length < 2) return false
+
+  const params = new URLSearchParams(hash.slice(1))
+  const at = params.get('at')
+  const rt = params.get('rt')
+  if (!at || !rt) return false
+
+  setTokens({ accessToken: at, refreshToken: rt })
+  if (params.get('role')) localStorage.setItem(KEYS.role, params.get('role'))
+  if (params.get('name')) localStorage.setItem(KEYS.fullName, params.get('name'))
+
+  /* پاک کردن فوری hash — هم برای امنیت، هم اینکه با رفرش دوباره parse نشود */
+  history.replaceState(null, '', window.location.pathname + window.location.search)
+  return true
+}
+
+/* گرفتن توکن از URL: اول هندآف استاندارد (#at=...)، بعد ?token= و #/route?token= */
+export function captureTokenFromUrl() {
+  if (captureHandoff()) return true
+
+  const fromQuery = new URLSearchParams(window.location.search)
+  const hashQuery = window.location.hash.includes('?')
+    ? new URLSearchParams(window.location.hash.split('?')[1])
+    : null
+
+  const pick = (params) => {
+    for (const k of TOKEN_URL_KEYS) {
+      const v = params?.get(k)
+      if (v) return v
+    }
+    return null
+  }
+
+  const accessToken = pick(fromQuery) ?? pick(hashQuery)
+  const refreshToken =
+    fromQuery.get('refreshToken') ?? fromQuery.get('refresh_token') ?? hashQuery?.get('refreshToken') ?? null
+
+  if (!accessToken) return false
+
+  setTokens({ accessToken, refreshToken })
+
+  /* پاک‌سازی URL تا توکن در تاریخچه مرورگر باقی نماند */
+  const cleanQuery = new URLSearchParams(window.location.search)
+  const cleanHash = window.location.hash.split('?')[0]
+  for (const k of [...TOKEN_URL_KEYS, 'refreshToken', 'refresh_token']) cleanQuery.delete(k)
+  const qs = cleanQuery.toString()
+  history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + cleanHash)
+  return true
+}
+
+/*
+  رمزگشایی بخش payload توکن JWT — بدون هیچ کتابخانه‌ای.
+  اگر توکن JWT نبود، null برمی‌گردد و نقش را از هندآف می‌فهمیم.
+*/
+export function decodeJwt(token) {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
+    return JSON.parse(atob(padded))
+  } catch {
+    return null
+  }
+}
