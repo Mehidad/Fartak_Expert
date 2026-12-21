@@ -84,4 +84,20 @@ export const api = {
   /* پرونده‌های تخصیص‌یافته به کارشناس جاری — فقط نقش Expert */
   myRequests: (pageNumber = 1, pageSize = 10) =>
     request(`/api/experts/me/requests?pageNumber=${pageNumber}&pageSize=${pageSize}`),
+
+  /*
+    جزئیات کامل یک پرونده (نیازمندی بک‌اند — GET /api/experts/me/requests/{id}).
+    فیلدهای تازه نسبت به لیست: cropTitle، plantedAtUtc، latitude، longitude،
+    farmerNationalId، nextVisitAtUtc — اگر هنوز آماده نبود، provider از روی لیست می‌سازد.
+  */
+  fileDetail: (id) => request(`/api/experts/me/requests/${id}`),
+
+  /*
+    ثبت گزارش بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
+    بدنه: { growthStageCode, growthStageTitle, statusNotes, scheduledAtUtc, visitKind,
+            visitNeedKeys, reviewNotes, checklistItems[{key,checked,condition}],
+            checklistNotes, photos[{fileName,contentType,dataBase64}] }
+  */
+  createVisit: (requestId, payload) =>
+    request(`/api/experts/me/requests/${requestId}/visits`, { method: 'POST', body: payload }),
 }

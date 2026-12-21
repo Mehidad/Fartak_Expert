@@ -2,8 +2,9 @@
   App = ریشه اپ.
 
   ساختار: AuthProvider (توکن و نقش) → Shell (هدر + صفحه جاری با hash-router + ناوبری پایین).
-  صفحه‌ها: داشبورد (/dashboard)، همه پرونده‌ها (/files)، جزئیات پرونده (/file/{id})،
-  پیام‌ها (/notifications)، بازدیدها و راهنمای کشت فعلاً «به‌زودی» (فاز بعدی بک‌اند).
+  صفحه‌ها: داشبورد (/dashboard)، همه پرونده‌ها (/files)، پیام‌ها (/notifications)،
+  جریان ثبت بازدید (/visit/{id}) و جزئیات پرونده (/file/{id}).
+  بازدیدها و راهنمای کشت فعلاً «به‌زودی» (فاز بعدی بک‌اند).
 */
 import { useEffect, useState } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
@@ -12,6 +13,7 @@ import BottomNav from './components/layout/BottomNav.jsx'
 import DashboardScreen from './features/dashboard/DashboardScreen.jsx'
 import FilesScreen from './features/files/FilesScreen.jsx'
 import FileDetailsScreen from './features/files/FileDetailsScreen.jsx'
+import VisitWizardScreen from './features/visit/VisitWizardScreen.jsx'
 import NotificationsScreen from './features/notifications/NotificationsScreen.jsx'
 import PlaceholderScreen from './features/misc/PlaceholderScreen.jsx'
 import AccessDenied from './features/misc/AccessDenied.jsx'
@@ -59,6 +61,10 @@ function Shell() {
   if (route.startsWith('/file/')) {
     /* #/file/{id} — صفحه جزئیات پرونده */
     screen = <FileDetailsScreen id={route.slice('/file/'.length)} />
+  } else if (route.startsWith('/visit/')) {
+    /* #/visit/{id}?step=N — جریان ۴ فرمی ثبت بازدید */
+    const [visitId, visitQuery] = route.slice('/visit/'.length).split('?')
+    screen = <VisitWizardScreen id={visitId} query={visitQuery ?? ''} />
   } else {
     switch (route) {
       case '/files':
