@@ -5,14 +5,11 @@
   مثلا وقتی سرور لوکال روشن نیست یا در پرزنت)، خودکار به mock سوئیچ می‌شود و
   چیپ «حالت نمایشی» در هدر ظاهر می‌شود. خطاهای واقعی API (۴۰۰/۴۰۳/…) همان‌طور
   به بالا پرتاب می‌شوند تا کاربر پیام واقعی ببیند.
-<<<<<<< HEAD
-=======
 
   استثنای انتقالی: endpoint جزئیات پرونده (GET .../requests/{id}) هنوز روی بک‌اند
   آماده نیست — پاسخ ۴۰۴/۴۰۵/۵۰۱ با ساختن جزئیات از روی لیست پر می‌شود و چیزی
   نشکن می‌گیرد. endpoint ثبت بازدید هم همین‌طور است؛ تا آماده شدن، ثبت به‌صورت
   محلی انجام و با backendReady:false صریحاً اعلام می‌شود.
->>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 */
 import { api } from './api'
 import { mockApi } from './mockApi'
@@ -37,11 +34,6 @@ async function withFallback(liveCall, mockCall) {
   }
 }
 
-<<<<<<< HEAD
-export const data = {
-  myRequests: (pageNumber, pageSize) => withFallback(() => api.myRequests(pageNumber, pageSize), () => mockApi.myRequests(pageNumber, pageSize)),
-  notifications: (pageNumber, pageSize) => withFallback(() => api.notifications(pageNumber, pageSize), () => mockApi.notifications(pageNumber, pageSize)),
-=======
 /* آیا endpoint هنوز روی بک‌اند پیاده نشده؟ (مسیر اشتباه/متد اشتباه/پیاده‌نشده) */
 const endpointMissing = (error) => error?.status === 404 || error?.status === 405 || error?.status === 501
 
@@ -76,5 +68,4 @@ export const data = {
       throw error
     }
   },
->>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 }

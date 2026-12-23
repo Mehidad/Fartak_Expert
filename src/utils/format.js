@@ -6,11 +6,6 @@ export const fa = (n) => (n ?? 0).toLocaleString('fa-IR')
 /* عدد فارسی با حفظ اعشار: faNum(15.5) -> «۱۵٫۵» */
 export const faNum = (n) => (n ?? 0).toLocaleString('fa-IR', { maximumFractionDigits: 1 })
 
-<<<<<<< HEAD
-/* موبایل: 09151234567 -> ۰۹۱۵۱۲۳۴۵۶۷ (ارقام فارسی، جهت ltr برای tel:) */
-export const faMobile = (m) =>
-  (m ?? '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
-=======
 /* موبایل: 09151234567 -> ۰۹۱۵-۱۲۳-۴۵۶۷ (ارقام فارسی، جهت ltr برای tel:) */
 export const faMobile = (m) =>
   (m ?? '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
@@ -18,7 +13,6 @@ export const faMobile = (m) =>
 /* ارقام فارسی برای رشته‌های عددی مثل کد ملی */
 export const faDigits = (s) =>
   (s ?? '').toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
->>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 
 /*
   تاریخ شمسی از رشتهٔ UTC — مرورگر خودش تقویم جلالی را می‌داند.

@@ -60,8 +60,6 @@ const REQUESTS = [
   },
 ]
 
-<<<<<<< HEAD
-=======
 /*
   فیلدهای اختصاصی جزئیات پرونده — این‌ها فقط از GET /api/experts/me/requests/{id}
   می‌آیند (نیازمندی بک‌اند). مهم: nextVisitAtUtc همه null است؛ زمان بازدید فقط
@@ -94,7 +92,6 @@ const DETAILS = {
   },
 }
 
->>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 /* GET /api/notifications/my — شکل آیتم دقیقاً مثل بک‌اند */
 const NOTIFICATIONS = [
   {
@@ -140,8 +137,6 @@ export const mockApi = {
     const items = isMockEmpty() ? [] : NOTIFICATIONS.slice((pageNumber - 1) * pageSize, pageNumber * pageSize)
     return { totalCount: isMockEmpty() ? 0 : NOTIFICATIONS.length, pageNumber, pageSize, items }
   },
-<<<<<<< HEAD
-=======
 
   /* GET /api/experts/me/requests/{id} */
   async fileDetail(id) {
@@ -179,5 +174,4 @@ export const mockApi = {
       persisted: false, /* در mock چیزی سمت سرور ذخیره نمی‌شود */
     }
   },
->>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 }
