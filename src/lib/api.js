@@ -6,9 +6,15 @@
   - خطاها با کد 400 و بدنهٔ { code, message, details }
   - شناسه‌ها رشته هستند (اسنوفلِیک ۶۴بیتی)
 */
+<<<<<<< HEAD
 
 import { getAccessToken, getRefreshToken, setTokens } from './auth'
 import { API_BASE, LOGIN_URL } from './config'
+=======
+import { API_BASE } from './config'
+import { getAccessToken, getRefreshToken, setTokens } from './auth'
+
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 /* خطای استاندارد اپ — صفحه‌ها فقط با همین کار می‌کنند */
 export class ApiError extends Error {
   constructor(status, payload) {
@@ -21,12 +27,20 @@ export class ApiError extends Error {
 
 /* خطای شبکه (بک‌اند در دسترس نیست) — provider با این حالت به mock سوئیچ می‌کند */
 const networkError = () => Object.assign(new Error('بک‌اند در دسترس نیست'), { isNetworkError: true })
+<<<<<<< HEAD
 const REFRESH_BASE = LOGIN_URL || API_BASE
+=======
+
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 async function tryRefresh() {
   const refreshToken = getRefreshToken()
   if (!refreshToken) return false
   try {
+<<<<<<< HEAD
     const res = await fetch(`${REFRESH_BASE}/api/auth/refresh`, {
+=======
+    const res = await fetch(`${API_BASE}/api/auth/refresh`, {
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -84,4 +98,23 @@ export const api = {
   /* پرونده‌های تخصیص‌یافته به کارشناس جاری — فقط نقش Expert */
   myRequests: (pageNumber = 1, pageSize = 10) =>
     request(`/api/experts/me/requests?pageNumber=${pageNumber}&pageSize=${pageSize}`),
+<<<<<<< HEAD
+=======
+
+  /*
+    جزئیات کامل یک پرونده (نیازمندی بک‌اند — GET /api/experts/me/requests/{id}).
+    فیلدهای تازه نسبت به لیست: cropTitle، plantedAtUtc، latitude، longitude،
+    farmerNationalId، nextVisitAtUtc — اگر هنوز آماده نبود، provider از روی لیست می‌سازد.
+  */
+  fileDetail: (id) => request(`/api/experts/me/requests/${id}`),
+
+  /*
+    ثبت گزارش بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
+    بدنه: { growthStageCode, growthStageTitle, statusNotes, scheduledAtUtc, visitKind,
+            visitNeedKeys, reviewNotes, checklistItems[{key,checked,condition}],
+            checklistNotes, photos[{fileName,contentType,dataBase64}] }
+  */
+  createVisit: (requestId, payload) =>
+    request(`/api/experts/me/requests/${requestId}/visits`, { method: 'POST', body: payload }),
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 }

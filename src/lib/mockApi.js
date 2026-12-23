@@ -60,6 +60,41 @@ const REQUESTS = [
   },
 ]
 
+<<<<<<< HEAD
+=======
+/*
+  فیلدهای اختصاصی جزئیات پرونده — این‌ها فقط از GET /api/experts/me/requests/{id}
+  می‌آیند (نیازمندی بک‌اند). مهم: nextVisitAtUtc همه null است؛ زمان بازدید فقط
+  بعد از ثبت توسط کارشناس مقدار می‌گیرد.
+*/
+const DETAILS = {
+  '9007199254741001': {
+    farmerNationalId: '0923456789',
+    cropTitle: 'گندم آبی',
+    plantedAtUtc: days(40),
+    latitude: 37.421,
+    longitude: 58.771,
+    photoUrls: [],
+  },
+  '9007199254741002': {
+    farmerNationalId: '0923456790',
+    cropTitle: 'گندم دیم',
+    plantedAtUtc: days(52),
+    latitude: 37.2845,
+    longitude: 59.0812,
+    photoUrls: [],
+  },
+  '9007199254741003': {
+    farmerNationalId: '0923456791',
+    cropTitle: 'گندم آبی',
+    plantedAtUtc: days(60),
+    latitude: 37.105,
+    longitude: 58.442,
+    photoUrls: [],
+  },
+}
+
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 /* GET /api/notifications/my — شکل آیتم دقیقاً مثل بک‌اند */
 const NOTIFICATIONS = [
   {
@@ -105,4 +140,44 @@ export const mockApi = {
     const items = isMockEmpty() ? [] : NOTIFICATIONS.slice((pageNumber - 1) * pageSize, pageNumber * pageSize)
     return { totalCount: isMockEmpty() ? 0 : NOTIFICATIONS.length, pageNumber, pageSize, items }
   },
+<<<<<<< HEAD
+=======
+
+  /* GET /api/experts/me/requests/{id} */
+  async fileDetail(id) {
+    await sleep(300)
+    if (isMockEmpty()) throw new Error('پرونده پیدا نشد')
+    const base = REQUESTS.find((r) => String(r.id) === String(id))
+    if (!base) throw new Error('پرونده پیدا نشد')
+    return {
+      ...base,
+      ...(DETAILS[String(base.id)] ?? {}),
+      nextVisitAtUtc: base.nextVisitAtUtc ?? null,
+    }
+  },
+
+  /*
+    POST /api/experts/me/requests/{id}/visits — در mock وضعیت پرونده در حافظه
+    به «تکمیل گزارش» می‌رود و nextVisitAtUtc از زمان انتخابی پر می‌شود؛ پس از
+    ثبت، داشبورد هم همان را نشان می‌دهد.
+  */
+  async createVisit(requestId, payload = {}) {
+    await sleep(600)
+    const base = REQUESTS.find((r) => String(r.id) === String(requestId))
+    if (!base) throw new Error('پرونده پیدا نشد')
+    base.statusCode = 'reporting'
+    base.statusTitle = 'تکمیل گزارش'
+    base.nextVisitAtUtc = payload.scheduledAtUtc ?? null
+    return {
+      id: '7107199254749001',
+      requestId: base.id,
+      trackingCode: base.trackingCode,
+      statusCode: base.statusCode,
+      statusTitle: base.statusTitle,
+      scheduledAtUtc: base.nextVisitAtUtc,
+      submittedAtUtc: new Date().toISOString(),
+      persisted: false, /* در mock چیزی سمت سرور ذخیره نمی‌شود */
+    }
+  },
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 }

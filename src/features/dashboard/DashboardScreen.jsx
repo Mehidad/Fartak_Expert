@@ -87,11 +87,19 @@ export default function DashboardScreen() {
         </div>
       </section>
 
+<<<<<<< HEAD
       {/* این دو بخش فعلاً دیتای demo دارند؛ فاز بعدی بک‌اند آماده می‌شود */}
       {!isEmpty && (
         <>
           <AttentionSection />
           <NextVisitSection />
+=======
+      {/* بازدید بعدی و هشدارها — از دیتای واقعی پرونده‌ها تغذیه می‌شوند (بدون هاردکد مزرعه) */}
+      {!isEmpty && (
+        <>
+          <AttentionSection requests={state.requests} />
+          <NextVisitSection requests={state.requests} />
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
         </>
       )}
     </>

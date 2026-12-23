@@ -1,8 +1,20 @@
+<<<<<<< HEAD
 const KEYS = {
   access: 'fartak.accessToken',
   refresh: 'fartak.refreshToken',
   role: 'fartak.role',
   fullName: 'fartak.fullName',
+=======
+/*
+  احراز هویت — ذخیره/خواندن توکن و تشخیص نقش از داخل JWT.
+  جریان: اپ لاگین (Next.js) بعد از OTP، ما را با توکن ریدارکت می‌کند؛
+  این ماژول توکن را از URL می‌گیرد، در localStorage نگه می‌دارد و URL را تمیز می‌کند.
+*/
+
+const KEYS = {
+  access: 'fartak.accessToken',
+  refresh: 'fartak.refreshToken',
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 }
 
 /* اسم‌های مختلفی که پارامتر توکن در URL ممکن است داشته باشد */
@@ -15,6 +27,7 @@ export function setTokens({ accessToken, refreshToken }) {
 
 export const getAccessToken = () => localStorage.getItem(KEYS.access)
 export const getRefreshToken = () => localStorage.getItem(KEYS.refresh)
+<<<<<<< HEAD
 export const getHandoffRole = () => localStorage.getItem(KEYS.role)
 export const getHandoffFullName = () => localStorage.getItem(KEYS.fullName)
 
@@ -52,6 +65,15 @@ function captureHandoff() {
 export function captureTokenFromUrl() {
   if (captureHandoff()) return true
 
+=======
+export const clearTokens = () => {
+  localStorage.removeItem(KEYS.access)
+  localStorage.removeItem(KEYS.refresh)
+}
+
+/* گرفتن توکن از URL (هم ?token= و هم #/route?token=) و پاک کردنش از نوار آدرس */
+export function captureTokenFromUrl() {
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
   const fromQuery = new URLSearchParams(window.location.search)
   const hashQuery = window.location.hash.includes('?')
     ? new URLSearchParams(window.location.hash.split('?')[1])
@@ -84,7 +106,11 @@ export function captureTokenFromUrl() {
 
 /*
   رمزگشایی بخش payload توکن JWT — بدون هیچ کتابخانه‌ای.
+<<<<<<< HEAD
   اگر توکن JWT نبود، null برمی‌گردد و نقش را از هندآف می‌فهمیم.
+=======
+  اگر توکن JWT نبود (مثلا رشتهٔ مات)، null برمی‌گردد و نقش را فقط از پاسخ API می‌فهمیم.
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
 */
 export function decodeJwt(token) {
   try {
@@ -96,4 +122,8 @@ export function decodeJwt(token) {
   } catch {
     return null
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 07ec1104b67aff32915e6c8aab2ca9601b0835e9
