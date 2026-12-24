@@ -2,6 +2,7 @@
   فرم ۱ «ثبت وضعیت» — دقیقاً از فریم Sabt Vaziat فیگما:
   بنر هشدار طلایی + کارت مرحله رشد (رادیو) + یادداشت + نیازهای اعلام‌شده کشاورز (دیتای واقعی).
   دکمه «ثبت وضعیت و ادامه» ذخیره در state ویزارد و می‌رود فرم ۲.
+  فاز ۱ جریان: ثبت وضعیت → زمان‌بندی؛ چک‌لیست گزارش میدانی مالِ بعد از بازدید مزرعه است.
 */
 import { ClipboardList, MessageSquareText, Sparkles } from 'lucide-react'
 import { Button, Badge } from '../../components/ui'
@@ -14,7 +15,7 @@ export default function StatusStep({ form, setForm, request, onNext }) {
   return (
     <div className="space-y-3">
       <WarnBanner icon={Sparkles}>
-        پس از ثبت وضعیت مزرعه، باید زمان بازدید را تعیین و چک‌لیست بازدید میدانی را تکمیل کنید.
+        پس از ثبت وضعیت مزرعه، زمان‌بندی بازدید را ثبت کنید؛ گزارش چک‌لیست میدانی پس از بازدید حضوری از مزرعه تکمیل می‌شود.
       </WarnBanner>
 
       <SectionCard icon={ClipboardList} title="مرحله رشد فعلی گندم" subtitle="مطابق مشاهده میدانی خود انتخاب کنید">

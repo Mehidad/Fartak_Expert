@@ -1,12 +1,14 @@
 /*
-  فرم ۴ «چک‌لیست بازدید» — از فریم Checklist Bazdid فیگما:
-  کارت ارزیابی وضعیت مزرعه (چک‌باکس سبز + سلکت «مناسب/متوسط/نامناسب»)
-  + کارت بارگذاری تصاویر بازدید (بندانگشتی + کاشی «افزودن تصویر»)
-  + کارت یادداشت‌های کارشناس + دکمه «ثبت نهایی و بازگشت به پیشخوان».
+  فرم ۴ «گزارش چک‌لیست بازدید میدانی» — فاز ۲ جریان؛ فقط پس از بازدید حضوری از مزرعه.
+  کارت «زمان بازدید ثبت‌شده» (یادآوریِ اینکه این گزارشِ همان بازدید است) + نوار پیشرفت
+  + چک‌لیست با سلکت «مناسب/متوسط/نامناسب» + بارگذاری تصاویر (فشرده‌سازی خودکار برای
+  ذخیره‌سازی محلی و ارسال سبک‌تر) + یادداشت کارشناس + «ثبت نهایی و بازگشت به پیشخوان».
+  ورود مستقیم از داشبورد پروندهٔ زمان‌بندی‌شده: #/visit/{id}?step=4
 */
-import { Camera, ClipboardCheck, ImagePlus, Trash2 } from 'lucide-react'
+import { CalendarClock, Camera, ClipboardCheck, ImagePlus, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui'
-import { CHECKLIST_ITEMS } from './constants'
+import { fa, faNum } from '../../utils/format'
+import { CHECKLIST_ITEMS, faVisitSlot } from './constants'
 import { SectionCard, ConditionSelect } from './shared.jsx'
 
 const MAX_PHOTOS = 6
@@ -19,7 +21,37 @@ const readAsDataUrl = (file) =>
     reader.readAsDataURL(file)
   })
 
-export default function ChecklistStep({ form, setForm, submitting, submitError, onSubmit }) {
+/*
+  فشرده‌سازی عکس قبل از افزودن — دو فایده:
+  ۱) پیش‌نویس localStorage سبک‌تر می‌شود (سهمیه حافظه پر نمی‌کند)
+  ۲) payload ارسالی به بک‌اند کوچک‌تر است و روی اینترنت ضعیف هم رد می‌شود
+*/
+const compressImage = (file, maxDim = 1280, quality = 0.72) =>
+  new Promise((resolve) => {
+    readAsDataUrl(file)
+      .then((dataUrl) => {
+        const img = new Image()
+        img.onerror = () => resolve({ dataUrl, contentType: file.type || 'image/jpeg' })
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
+            const w = Math.max(1, Math.round(img.width * scale))
+            const h = Math.max(1, Math.round(img.height * scale))
+            const canvas = document.createElement('canvas')
+            canvas.width = w
+            canvas.height = h
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+            resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), contentType: 'image/jpeg' })
+          } catch {
+            resolve({ dataUrl, contentType: file.type || 'image/jpeg' })
+          }
+        }
+        img.src = dataUrl
+      })
+      .catch(() => resolve(null))
+  })
+
+export default function ChecklistStep({ form, setForm, request, id, submitting, submitError, onSubmit }) {
   /* آیتم‌های چک‌لیست: { key, checked, condition } */
   const toggleItem = (key) =>
     setForm((f) => ({
@@ -40,19 +72,57 @@ export default function ChecklistStep({ form, setForm, submitting, submitError, 
     const picked = files.slice(0, Math.max(0, free))
     const added = []
     for (const file of picked) {
-      const dataUrl = await readAsDataUrl(file)
-      added.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, fileName: file.name, contentType: file.type || 'image/jpeg', dataUrl })
+      const compressed = await compressImage(file)
+      if (compressed) {
+        added.push({
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          fileName: file.name,
+          contentType: compressed.contentType,
+          dataUrl: compressed.dataUrl,
+        })
+      }
     }
     if (added.length > 0) setForm((f) => ({ ...f, photos: [...f.photos, ...added] }))
   }
 
   const removePhoto = (id) => setForm((f) => ({ ...f, photos: f.photos.filter((p) => p.id !== id) }))
 
-  const allChecked = form.checklist.every((item) => item.checked)
+  const done = form.checklist.filter((item) => item.checked).length
+  const total = CHECKLIST_ITEMS.length
+  const allChecked = done === total
+  const scheduledIso = form.scheduledAtUtc ?? request?.nextVisitAtUtc ?? null
 
   return (
     <div className="space-y-3">
+      {/* زمان بازدید ثبت‌شده — لنگرِ «این گزارش مربوط به کدام بازدید است» */}
+      <SectionCard icon={CalendarClock} title="زمان بازدید ثبت‌شده" subtitle="این گزارش مربوط به بازدید زمان‌بندی‌شدهٔ زیر است">
+        {scheduledIso ? (
+          <p className="rounded-xl bg-brand-50 px-3 py-2.5 text-xs font-bold text-brand-700">{faVisitSlot(scheduledIso)}</p>
+        ) : (
+          <p className="flex flex-wrap items-center justify-between gap-2 py-1 text-xs text-muted">
+            <span>زمان بازدید هنوز ثبت نشده است.</span>
+            <a href={`#/visit/${id}?step=2`} className="font-bold text-brand-700 underline underline-offset-4">
+              ثبت زمان بازدید
+            </a>
+          </p>
+        )}
+      </SectionCard>
+
       <SectionCard icon={ClipboardCheck} title="ارزیابی وضعیت مزرعه" subtitle="هر مورد را بررسی و وضعیت آن را مشخص کنید">
+        {/* نوار پیشرفت بررسی */}
+        <div className="mb-2">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted">پیشرفت بررسی</span>
+            <span className="font-bold text-brand-700">{fa(done)} از {fa(total)} مورد</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface">
+            <div
+              className="h-full rounded-full bg-brand-600 transition-all"
+              style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
+            />
+          </div>
+        </div>
+
         <div>
           {CHECKLIST_ITEMS.map((item, i) => {
             const state = form.checklist.find((c) => c.key === item.key)
@@ -91,7 +161,7 @@ export default function ChecklistStep({ form, setForm, submitting, submitError, 
         )}
       </SectionCard>
 
-      <SectionCard icon={Camera} title="بارگذاری تصاویر بازدید" subtitle={`حداکثر ${MAX_PHOTOS.toLocaleString('fa-IR')} عکس از مزرعه و بوته‌ها`}>
+      <SectionCard icon={Camera} title="بارگذاری تصاویر بازدید" subtitle={`حداکثر ${faNum(MAX_PHOTOS)} عکس از مزرعه و بوته‌ها`}>
         <div className="grid grid-cols-3 gap-2 pt-1">
           {form.photos.map((photo) => (
             <div key={photo.id} className="group relative overflow-hidden rounded-2xl border border-line">

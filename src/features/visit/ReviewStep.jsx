@@ -1,26 +1,52 @@
 /*
-  فرم ۳ «بررسی اطلاعات» — از فریم Barresi Etelaat فیگما:
-  بنر + کارت اطلاعات کشاورز + کارت مشخصات مزرعه — همه از دیتای واقعی پرونده
-  (GET /api/experts/me/requests/{id}؛ فیلدهای جدید وقتی بک‌اند بدهد خودکار ظاهر می‌شوند).
-  دو دکمه پایین: تأیید سبز + بازگشت برای اصلاح (مثل دو دکمه فیگما).
+  فرم ۳ «بررسی اطلاعات» — آخرین فرم فاز ۱ (قبل از بازدید مزرعه):
+  خلاصهٔ زمان‌بندی + کارت اطلاعات کشاورز + کارت مشخصات مزرعه + مسیریابی + یادداشت —
+  همه از دیتای واقعی پرونده (GET /api/experts/me/requests/{id}).
+  دکمهٔ اصلی فاز ۱ را ثبت می‌کند (POST با چک‌لیست خالی = «زمان‌بندی ثبت شد،
+  گزارش در انتظار بازدید»)؛ برخلاف قبل، از این‌جا پرش به چک‌لیست نداریم —
+  چک‌لیست مالِ بعد از بازدید حضوری از مزرعه است.
 */
-import { ArrowRight, FolderKanban, MapPinned, Phone, UserRound, Clock3 } from 'lucide-react'
+import { ArrowRight, CalendarClock, Clock3, FolderKanban, MapPinned, Phone, UserRound } from 'lucide-react'
 import { Button, Badge } from '../../components/ui'
 import { faMobile, faNum, faDigits, faDate } from '../../utils/format'
+import { VISIT_KINDS, VISIT_NEEDS, faVisitSlot } from './constants'
 import { SectionCard, WarnBanner, FieldRow } from './shared.jsx'
 
-export default function ReviewStep({ form, setForm, request, onBack, onNext }) {
+export default function ReviewStep({ form, setForm, request, onBack, onConfirm, submitting = false, submitError = null }) {
   const r = request ?? {}
   const hasCoords = r.latitude != null && r.longitude != null
   const mapsUrl = hasCoords
     ? `https://www.google.com/maps/search/?api=1&query=${r.latitude},${r.longitude}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.landAddress ?? '')}`
+  const kindTitle = VISIT_KINDS.find((k) => k.code === form.visitKind)?.title ?? '—'
+  const chosenNeeds = VISIT_NEEDS.filter((n) => form.visitNeeds.includes(n.key))
 
   return (
     <div className="space-y-3">
       <WarnBanner icon={Clock3}>
-        برای ادامه فرایند، اطلاعات پرونده را با دقت بررسی و تأیید کنید؛ در صورت مغایرت با کشاورز تماس بگیرید.
+        برای ادامهٔ فرایند، اطلاعات پرونده و زمان‌بندی بازدید را با دقت بررسی و تأیید کنید؛ در صورت مغایرت با کشاورز تماس بگیرید.
       </WarnBanner>
+
+      {/* خلاصهٔ زمان‌بندی — تأیید نهایی انتخاب‌های فرم قبل، قبل از ثبت در سرور */}
+      <SectionCard icon={CalendarClock} title="زمان‌بندی بازدید" subtitle="خلاصهٔ انتخاب‌های شما در فرم قبل">
+        <div>
+          <FieldRow label="نوع بازدید">{kindTitle}</FieldRow>
+          <FieldRow label="زمان بازدید">
+            {form.scheduledAtUtc ? faVisitSlot(form.scheduledAtUtc) : <span className="text-red-500">ثبت نشده</span>}
+          </FieldRow>
+          <FieldRow label="موارد مورد نیاز در بازدید" last>
+            {chosenNeeds.length > 0 ? (
+              <span className="flex flex-wrap justify-end gap-1.5">
+                {chosenNeeds.map((n) => (
+                  <Badge key={n.key} tone="gray">{n.title}</Badge>
+                ))}
+              </span>
+            ) : (
+              '—'
+            )}
+          </FieldRow>
+        </div>
+      </SectionCard>
 
       <SectionCard icon={UserRound} title="اطلاعات کشاورز" subtitle="مشخصات فردی و راه ارتباطی">
         <div>
@@ -100,13 +126,17 @@ export default function ReviewStep({ form, setForm, request, onBack, onNext }) {
         />
       </SectionCard>
 
-      {/* دو دکمه پایین — مثل دو دکمه فریم فیگما (سبز تأیید + خنثی بازگشت) */}
+      {submitError && (
+        <p className="rounded-2xl bg-red-50 px-3.5 py-3 text-xs font-bold leading-relaxed text-red-600">{submitError}</p>
+      )}
+
+      {/* دو دکمه پایین — مثل دو دکمه فریم فیگما (سبز تأیید + بازگشتِ قرمز-سفید) */}
       <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-        <Button variant="primary" size="lg" onClick={onNext}>
-          تأیید و ادامه به چک‌لیست بازدید
+        <Button variant="primary" size="lg" disabled={submitting} onClick={onConfirm}>
+          {submitting ? 'در حال ثبت…' : 'تأیید و ثبت زمان‌بندی بازدید'}
         </Button>
-        <Button variant="secondary" size="lg" icon={ArrowRight} onClick={onBack}>
-          اصلاح ثبت وضعیت
+        <Button variant="danger" size="lg" icon={ArrowRight} onClick={onBack}>
+          بازگشت و اصلاح اطلاعات
         </Button>
       </div>
     </div>
