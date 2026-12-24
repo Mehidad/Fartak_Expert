@@ -256,14 +256,14 @@ export default function VisitWizardScreen({ id, query = '' }) {
     setSubmitError(null)
   }
 
-  if (state.loading) return <div className="h-64 animate-pulse rounded-3xl bg-white/70" />
+  if (state.loading) return <div className="h-64 animate-pulse rounded-[22px] bg-gradient-to-l from-white to-white/40" />
 
   if (state.error || !state.request) {
     return (
-      <div className="mt-16 rounded-3xl bg-white p-6 text-center shadow-sm">
+      <div className="mt-16 rounded-[22px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
         <h2 className="text-sm font-black">این پرونده در دسترس نیست</h2>
         <p className="mt-2 text-xs text-muted">{state.error?.message}</p>
-        <a href="#/dashboard" className="mt-4 inline-block rounded-xl bg-brand-700 px-4 py-2 text-xs font-bold text-white">
+        <a href="#/dashboard" className="mt-4 inline-block rounded-xl bg-brand-700 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_-10px_rgba(25,98,63,0.55)]">
           بازگشت به پیشخوان
         </a>
       </div>
@@ -274,8 +274,8 @@ export default function VisitWizardScreen({ id, query = '' }) {
   if (result?.kind === 'scheduled') {
     const iso = form.scheduledAtUtc ?? state.request?.nextVisitAtUtc
     return (
-      <div className="mt-10 rounded-3xl bg-white p-6 text-center shadow-sm">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700">
+      <div className="mt-10 rounded-[24px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
           <CalendarCheck className="size-9" />
         </span>
         <h1 className="mt-4 text-lg font-black">زمان‌بندی بازدید ثبت شد</h1>
@@ -287,11 +287,11 @@ export default function VisitWizardScreen({ id, query = '' }) {
           <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-xs font-bold text-brand-700">زمان بازدید: {faVisitSlot(iso)}</p>
         )}
 
-        <p className="mt-3 rounded-2xl bg-gold-100 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700">
+        <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
           گام بعدی: «گزارش چک‌لیست بازدید» باید پس از بازدید حضوری از مزرعه تکمیل و ثبت نهایی شود.
         </p>
 
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
+        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */
         {result.backendReady === false && !isDemoMode() && (
           <p className="mt-2 rounded-2xl bg-surface px-4 py-3 text-[11px] font-bold leading-relaxed text-muted">
             توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
@@ -315,8 +315,8 @@ export default function VisitWizardScreen({ id, query = '' }) {
   if (result?.kind === 'report') {
     const stageTitle = GROWTH_STAGES.find((s) => s.code === form.growthStage)?.title
     return (
-      <div className="mt-10 rounded-3xl bg-white p-6 text-center shadow-sm">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700">
+      <div className="mt-10 rounded-[24px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
           <CheckCircle2 className="size-9" />
         </span>
         <h1 className="mt-4 text-lg font-black">بازدید با موفقیت ثبت شد</h1>
@@ -331,9 +331,9 @@ export default function VisitWizardScreen({ id, query = '' }) {
           </p>
         )}
 
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
+        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */
         {result.backendReady === false && !isDemoMode() && (
-          <p className="mt-3 rounded-2xl bg-gold-100 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700">
+          <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
             توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
           </p>
         )}
@@ -354,13 +354,13 @@ export default function VisitWizardScreen({ id, query = '' }) {
 
   return (
     <>
-      {/* سربرگ فریم‌های فیگما: عنوان راست + دکمه بک دایره‌ای چپ */}
+      {/* سربرگ فریم‌های فیگما: عنوان راست + دکمه بک دایره‌ای چپ */
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 text-right">
           <p className="text-[11px] text-muted">درخواست تخصیص نهاده کشاورزی</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-black">{head.title}</h1>
-            <span className="rounded-full bg-brand-100 px-3 py-1 font-mono text-[10px] font-bold text-brand-700" dir="ltr">
+            <span className="rounded-full bg-brand-100 px-3 py-1 font-mono text-[10px] font-bold text-brand-700 ring-1 ring-brand-200/60" dir="ltr">
               {state.request.trackingCode}
             </span>
           </div>
@@ -370,7 +370,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
           type="button"
           onClick={goBack}
           aria-label="بازگشت"
-          className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink shadow-sm transition active:scale-95"
+          className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-white text-ink ring-1 ring-black/[0.06] shadow-soft transition active:scale-95"
         >
           <ArrowRight className="size-5" />
         </button>
@@ -378,15 +378,15 @@ export default function VisitWizardScreen({ id, query = '' }) {
 
       <Stepper title={`مرحله ${STEPS[step]}`} steps={STEPS} activeIndex={step} className="mt-4" />
 
-      {/* رضایت خاطرِ ذخیره‌سازی — پاسخ به «اگر اینترنت قطع شود کارم کجاست؟» */}
-      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-        <Save className="size-3.5" />
+      {/* رضایت خاطرِ ذخیره‌سازی — پاسخ به «اگر اینترنت قطع شود کارم کجاست؟» */
+      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold text-muted">
+        <Save className="size-3.5 text-brand-600" />
         ذخیرهٔ خودکار فعال است{lastSavedAt ? ` — آخرین ذخیره: ${faTime(lastSavedAt)}` : ''}
       </p>
 
-      {/* بنر آفلاین — تا کاربر مطمئن باشد با قطع اینترنت چیزی از دست نمی‌رود */}
+      {/* بنر آفلاین — تا کاربر مطمئن باشد با قطع اینترنت چیزی از دست نمی‌رود */
       {!online && (
-        <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-gold-100 p-3.5 text-gold-700">
+        <div className="mt-3 flex items-start gap-2.5 rounded-[18px] bg-gradient-to-l from-gold-100 to-gold-50 p-3.5 text-gold-700 ring-1 ring-gold-300/50">
           <WifiOff className="mt-0.5 size-4 shrink-0" />
           <p className="text-[11px] font-bold leading-relaxed">
             اتصال اینترنت قطع شده است. تغییرات به‌صورت خودکار روی همین دستگاه ذخیره می‌شوند؛ پس از وصل‌شدن می‌توانید ثبت را ادامه دهید.
@@ -394,9 +394,9 @@ export default function VisitWizardScreen({ id, query = '' }) {
         </div>
       )}
 
-      {/* بنر بازیابی پیش‌نویس — فقط بعد از ورود دوباره به یک فرم ناتمام */}
+      {/* بنر بازیابی پیش‌نویس — فقط بعد از ورود دوباره به یک فرم ناتمام */
       {restored && !resumeDismissed && (
-        <div className="mt-3 flex items-start justify-between gap-2 rounded-2xl border border-brand-200 bg-brand-50 p-3.5">
+        <div className="mt-3 flex items-start justify-between gap-2 rounded-[18px] border border-brand-200 bg-brand-50 p-3.5">
           <div className="flex items-start gap-2.5">
             <History className="mt-0.5 size-4 shrink-0 text-brand-700" />
             <p className="text-[11px] font-bold leading-relaxed text-brand-800">

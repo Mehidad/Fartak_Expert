@@ -3,8 +3,8 @@ import { Hourglass } from 'lucide-react'
 
 export default function PlaceholderScreen({ title, description }) {
   return (
-    <div className="mt-24 rounded-3xl bg-white p-8 text-center shadow-sm">
-      <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-100 text-brand-700">
+    <div className="mt-24 rounded-[24px] bg-white p-8 text-center shadow-soft ring-1 ring-black/[0.04]">
+      <span className="mx-auto grid size-14 place-items-center rounded-[16px] bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
         <Hourglass className="size-7" />
       </span>
       <h1 className="mt-4 text-base font-black">{title}</h1>

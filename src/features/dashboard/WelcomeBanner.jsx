@@ -16,11 +16,18 @@ function LeafDecor({ className }) {
 
 export default function WelcomeBanner({ name, subtitle }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-800 to-[#0b3b28] p-5 text-white shadow-sm">
-      <LeafDecor className="absolute -bottom-8 -left-6 size-36 text-white/10" />
-      <span className="text-[11px] font-black text-gold-300">بخش کارشناسی</span>
-      <h1 className="mt-1 text-xl font-black">سلام، {name}!</h1>
-      <p className="mt-1 text-xs text-white/70">{subtitle}</p>
+    <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-bl from-brand-700 via-brand-900 to-[#0a2e1f] p-5 text-white shadow-lift ring-1 ring-white/10">
+      {/* هایلایت شیشه‌ای بالای بنر */
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" aria-hidden />
+      <LeafDecor className="absolute -bottom-10 -left-8 size-44 text-white/[0.08]" />
+      <LeafDecor className="absolute -top-10 -right-10 size-36 rotate-180 text-white/[0.05]" />
+
+      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-gold-300 ring-1 ring-white/15">
+        <Leaf className="size-3" />
+        بخش کارشناسی
+      </span>
+      <h1 className="relative mt-2.5 text-xl font-black">سلام، {name}!</h1>
+      <p className="relative mt-1 text-xs leading-relaxed text-white/75">{subtitle}</p>
     </section>
   )
 }

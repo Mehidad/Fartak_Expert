@@ -1,9 +1,9 @@
 /*
-  بخش «بازدید بعدی» — کاملاً دیتامحور؛ هاردکد «مزرعه علی اکبری» حذف شد.
+  بخش «بازدید بعدی» — کاملاً دیتامحور.
   کارت از پرونده واقعیِ تخصیص‌یافته (myRequests) ساخته می‌شود:
   - اگر پرونده‌ای زمان بازدید ثبت‌شده داشته باشد (nextVisitAtUtc) → زمان واقعی نمایش داده می‌شود.
   - اگر هنوز زمانی ست نشده باشد → بج «زمان بازدید تعیین نشده» + دکمه اصلی «ثبت بازدید»
-    (همان کاری که کاربر خواست: چیزی ساختگی نشان داده نشود).
+    (چیز ساختگی نشان داده نمی‌شود).
 */
 import { Clock, MapPin, Check, ClipboardList, Navigation, CalendarDays, FileText } from 'lucide-react'
 import { Button } from '../../components/ui'
@@ -39,11 +39,13 @@ export default function NextVisitSection({ requests = [] }) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-[11px] text-muted">برنامه پیش رو</p>
-          <h2 className="mt-0.5 text-base font-black">بازدید بعدی</h2>
+          <h2 className="mt-0.5 text-[15px] font-black">بازدید بعدی</h2>
         </div>
         <span
           className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
-            scheduled ? 'bg-gold-100 text-gold-700' : 'bg-black/5 text-muted'
+            scheduled
+              ? 'bg-gold-100 text-gold-700 ring-1 ring-gold-300/60'
+              : 'bg-black/[0.05] text-muted ring-1 ring-black/[0.03]'
           }`}
         >
           <Clock className="size-3.5" />
@@ -51,28 +53,32 @@ export default function NextVisitSection({ requests = [] }) {
         </span>
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-3xl shadow-sm">
-        {/* عکس تیره مزرعه با اطلاعات روی آن — همه از پرونده واقعی */}
+      <div className="mt-3 overflow-hidden rounded-[24px] shadow-lift ring-1 ring-black/[0.05]">
+        {/* عکس تیره مزرعه با اطلاعات روی آن — همه از پرونده واقعی */
         <div className="relative">
-          <img src={fieldPhoto} alt={farmName} className="h-44 w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
+          <img src={fieldPhoto} alt={farmName} className="h-48 w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
           <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="text-right font-mono text-[11px] text-white/70" dir="ltr">{visit.trackingCode}</p>
-            <p className="mt-0.5 text-sm font-black">{farmName}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-white/80">
+            <span className="inline-flex rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] font-bold text-white/85 ring-1 ring-white/20 backdrop-blur-sm" dir="ltr">
+              {visit.trackingCode}
+            </span>
+            <p className="mt-1.5 text-sm font-black">{farmName}</p>
+            <p className="mt-1 flex items-center gap-1 text-xs text-white/80">
               <MapPin className="size-3.5" />
               {visit.landAddress} • {faNum(visit.totalAreaHectares)} هکتار
             </p>
           </div>
         </div>
 
-        {/* نیازهای واقعی کشاورز + دکمه‌ها */}
+        {/* نیازهای واقعی کشاورز + دکمه‌ها */
         <div className="bg-white p-4">
           {todos ? (
             <ul className="space-y-2.5">
               {todos.map((item) => (
                 <li key={item} className="flex items-center gap-2 text-xs font-bold text-ink">
-                  <Check className="size-4 text-brand-600" strokeWidth={3} />
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
                   {item}
                 </li>
               ))}
@@ -81,7 +87,7 @@ export default function NextVisitSection({ requests = [] }) {
             <p className="text-xs text-muted">این کشاورز نیاز مشخصی ثبت نکرده است؛ در بازدید مشخص می‌شود.</p>
           )}
 
-          {/* دکمه اصلی: تا وقتی زمانی ست نشده «ثبت بازدید»؛ بعد از ست شدن «چک‌لیست بازدید» */}
+          {/* دکمه اصلی: تا وقتی زمانی ست نشده «ثبت بازدید»؛ بعد از ست شدن «چک‌لیست بازدید» */
           <Button
             variant="primary"
             full

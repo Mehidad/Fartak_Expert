@@ -11,35 +11,45 @@ export default function FileCard({ request: r, actionLabel = 'مشاهده پر�
   const isNew = r.statusCode === 'assigned'
 
   return (
-    <article className={`rounded-3xl border shadow-sm ${isNew ? 'border-gold-300 bg-cream' : 'border-transparent bg-white'}`}>
+    <article
+      className={`rounded-[22px] border shadow-soft transition ${
+        isNew
+          ? 'border-gold-300/80 bg-gradient-to-b from-cream to-white'
+          : 'border-black/[0.04] bg-white'
+      }`}
+    >
       <div className="p-4 pb-3">
-        {/* ردیف بالا: کد رهگیری + بج «پرونده جدید» */}
+        {/* ردیف بالا: کد رهگیری + بج «پرونده جدید» */
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs font-bold text-muted" dir="ltr">
+          <span className="rounded-lg bg-black/[0.04] px-2 py-0.5 font-mono text-[11px] font-bold text-muted" dir="ltr">
             {r.trackingCode}
           </span>
           {isNew && <Badge tone="gold">پرونده جدید</Badge>}
         </div>
 
-        {/* نام کشاورز + آیکون — آیکون لبه راست، نام چسبیده به آن (مطابق فیگما) */}
+        {/* نام کشاورز + آیکون — آیکون لبه راست، نام چسبیده به آن (مطابق فیگما) */
         <div className="mt-3 flex items-start justify-start gap-3">
-          <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${isNew ? 'bg-gold-100 text-gold-600' : 'bg-brand-100 text-brand-700'}`}>
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-[14px] ${
+              isNew ? 'bg-gold-100 text-gold-600 ring-1 ring-gold-300/50' : 'bg-brand-100 text-brand-700 ring-1 ring-brand-200/60'
+            }`}
+          >
             {isNew ? <FilePlus2 className="size-5" /> : <FileText className="size-5" />}
           </span>
           <span className="min-w-0 text-right">
             <span className="block text-sm font-black">{r.farmerFullName}</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+            <span className="mt-1 block text-xs leading-relaxed text-muted">
               {r.landAddress} • {faNum(r.totalAreaHectares)} هکتار
             </span>
           </span>
         </div>
       </div>
 
-      {/* پانویس: وضعیت + لینک جزئیات */}
-      <div className="border-t border-line px-4 py-2.5">
+      {/* پانویس: وضعیت + لینک جزئیات */
+      <div className="border-t border-line/80 px-4 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted">{r.statusTitle}</span>
-          <a href={`#/file/${r.id}`} className="flex items-center gap-1 text-xs font-bold text-brand-700">
+          <a href={`#/file/${r.id}`} className="flex items-center gap-1 text-xs font-bold text-brand-700 transition hover:text-brand-600">
             {actionLabel}
             <ArrowLeft className="size-3.5" />
           </a>

@@ -10,8 +10,8 @@ export default function AccessDenied({ mode = 'denied' }) {
 
   return (
     <div className="grid min-h-dvh place-items-center px-6">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-sm">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-gold-100 text-gold-600">
+      <div className="w-full max-w-sm rounded-[24px] bg-white/95 p-8 text-center shadow-lift ring-1 ring-black/[0.05] backdrop-blur">
+        <span className="mx-auto grid size-14 place-items-center rounded-[16px] bg-gold-100 text-gold-600 ring-1 ring-gold-300/50">
           <ShieldAlert className="size-7" />
         </span>
         <h1 className="mt-4 text-base font-black">دسترسی ندارید</h1>
@@ -23,7 +23,7 @@ export default function AccessDenied({ mode = 'denied' }) {
         <button
           type="button"
           onClick={logout}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-xs font-bold text-white"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-b from-brand-600 to-brand-700 px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_24px_-10px_rgba(25,98,63,0.55)] transition active:scale-[0.98]"
         >
           <RefreshCw className="size-4" />
           ورود مجدد

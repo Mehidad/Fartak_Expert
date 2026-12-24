@@ -31,10 +31,10 @@ export default function FilesScreen() {
     }
   }, [pageNumber])
 
-  if (state.loading && !state.res) return <div className="h-64 animate-pulse rounded-3xl bg-white/70" />
+  if (state.loading && !state.res) return <div className="h-64 animate-pulse rounded-[22px] bg-gradient-to-l from-white to-white/40" />
   if (state.error) {
     return (
-      <div className="mt-16 rounded-3xl bg-white p-6 text-center shadow-sm">
+      <div className="mt-16 rounded-[22px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
         <h2 className="text-sm font-black">دریافت پرونده‌ها ممکن نشد</h2>
         <p className="mt-2 text-xs text-muted">{state.error.message}</p>
       </div>
@@ -56,8 +56,8 @@ export default function FilesScreen() {
       </div>
       <p className="mt-1 text-xs text-muted">پرونده‌هایی که فرتاک به شما تخصیص داده است.</p>
 
-      {/* چیپ‌های فیلتر وضعیت */}
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* چیپ‌های فیلتر وضعیت */
+      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
         <FilterChip active={status === 'all'} onClick={() => setStatus('all')}>همه</FilterChip>
         {statuses.map((code) => {
           const label = items.find((i) => i.statusCode === code)?.statusTitle ?? code
@@ -79,24 +79,24 @@ export default function FilesScreen() {
         </div>
       )}
 
-      {/* صفحه‌بندی سمت سرور */}
-      <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-sm">
+      {/* صفحه‌بندی سمت سرور */
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-[20px] bg-white px-3 py-2.5 shadow-soft ring-1 ring-black/[0.04]">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => setPageNumber((p) => p - 1)}
-          className="rounded-xl bg-brand-100 px-4 py-2 text-xs font-bold text-brand-700 disabled:opacity-40"
+          className="rounded-xl bg-brand-100 px-4 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-200/60 disabled:opacity-40"
         >
           قبلی
         </button>
-        <span className="text-xs text-muted">
+        <span className="text-xs font-bold text-muted">
           صفحه {fa(page)} از {fa(totalPages)}
         </span>
         <button
           type="button"
           disabled={page >= totalPages}
           onClick={() => setPageNumber((p) => p + 1)}
-          className="rounded-xl bg-brand-100 px-4 py-2 text-xs font-bold text-brand-700 disabled:opacity-40"
+          className="rounded-xl bg-brand-100 px-4 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-200/60 disabled:opacity-40"
         >
           بعدی
         </button>
@@ -111,7 +111,9 @@ function FilterChip({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-        active ? 'bg-brand-700 text-white shadow-sm' : 'border border-line bg-white text-muted'
+        active
+          ? 'bg-brand-700 text-white shadow-[0_6px_16px_-8px_rgba(25,98,63,0.6)]'
+          : 'bg-white text-muted ring-1 ring-black/[0.06] hover:text-ink'
       }`}
     >
       {children}
