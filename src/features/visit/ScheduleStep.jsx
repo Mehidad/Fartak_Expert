@@ -1,7 +1,7 @@
 /*
   فرم ۲ «زمان بازدید» — از فریم Zaman Bazdid فیگما:
   کارت تماس کشاورز + نوع بازدید (حضوری/تلفنی) + چیپ تاریخ (۷ روز پیش‌رو) + چیپ ساعت
-  + کارت «موارد مورد نیاز در بازدید» + بنر + دکمه «ثبت بازدید کارشناس».
+  + کارت «موارد مورد نیاز در بازدید» + بنر + دکمه «ثبت زمان‌بندی و ادامه».
   دکمه بک بالای صفحه در Container ویزارد مدیریت می‌شود (طبق نظر طراح).
 */
 import { CalendarClock, ClipboardList, Phone, UserRound } from 'lucide-react'
@@ -124,7 +124,7 @@ export default function ScheduleStep({ form, setForm, request, onNext }) {
       </WarnBanner>
 
       <Button variant="primary" full size="lg" className="mt-4" disabled={!canContinue} onClick={onNext}>
-        ثبت بازدید کارشناس و ادامه
+        ثبت زمان‌بندی و ادامه
       </Button>
     </div>
   )

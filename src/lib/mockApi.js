@@ -10,6 +10,7 @@ export const isMockEmpty = () => new URLSearchParams(window.location.search).has
 const now = Date.now()
 const minutes = (n) => new Date(now - n * 60_000).toISOString()
 const days = (n) => new Date(now - n * 24 * 60 * 60_000).toISOString()
+const daysAhead = (n) => new Date(now + n * 24 * 60 * 60_000).toISOString()
 
 /* GET /api/experts/me/requests — شکل آیتم دقیقاً مثل بک‌اند */
 const REQUESTS = [
@@ -152,17 +153,19 @@ export const mockApi = {
   },
 
   /*
-    POST /api/experts/me/requests/{id}/visits — در mock وضعیت پرونده در حافظه
-    به «تکمیل گزارش» می‌رود و nextVisitAtUtc از زمان انتخابی پر می‌شود؛ پس از
-    ثبت، داشبورد هم همان را نشان می‌دهد.
+    POST /api/experts/me/requests/{id}/visits — جریان دو فازی مثل UI واقعی:
+    - چک‌لیست خالی (فاز زمان‌بندی، قبل از بازدید مزرعه) → وضعیت «بازدید پیش رو»
+      و nextVisitAtUtc از زمان انتخابی پر می‌شود؛ داشبورد دکمه «چک‌لیست بازدید» می‌دهد.
+    - چک‌لیست کامل (فاز گزارش میدانی) → وضعیت «تکمیل گزارش».
   */
   async createVisit(requestId, payload = {}) {
     await sleep(600)
     const base = REQUESTS.find((r) => String(r.id) === String(requestId))
     if (!base) throw new Error('پرونده پیدا نشد')
-    base.statusCode = 'reporting'
-    base.statusTitle = 'تکمیل گزارش'
-    base.nextVisitAtUtc = payload.scheduledAtUtc ?? null
+    const reportCompleted = Array.isArray(payload.checklistItems) && payload.checklistItems.length > 0
+    base.statusCode = reportCompleted ? 'reporting' : 'visit_scheduled'
+    base.statusTitle = reportCompleted ? 'تکمیل گزارش' : 'بازدید پیش رو'
+    base.nextVisitAtUtc = payload.scheduledAtUtc ?? base.nextVisitAtUtc ?? null
     return {
       id: '7107199254749001',
       requestId: base.id,
@@ -170,6 +173,7 @@ export const mockApi = {
       statusCode: base.statusCode,
       statusTitle: base.statusTitle,
       scheduledAtUtc: base.nextVisitAtUtc,
+      reportCompleted,
       submittedAtUtc: new Date().toISOString(),
       persisted: false, /* در mock چیزی سمت سرور ذخیره نمی‌شود */
     }

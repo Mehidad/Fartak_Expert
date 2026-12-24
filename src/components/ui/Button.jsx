@@ -1,5 +1,5 @@
 /*
-  Button — دکمه با سه واریانت و سه اندازه.
+  Button — دکمه با چهار واریانت (primary/secondary/soft/danger) و سه اندازه.
   نکته مهم Tailwind: کلاس‌ها را نباید با رشتهٔ داینامیک ساخت (مثل bg-${color}).
   چون Tailwind متن فایل‌ها را اسکن می‌کند و کلاسی که به‌صورت متن کامل نوشته نشده باشد
   تولید نمی‌شود. راه‌حل درست: آبجکت با کلاس‌های کامل و کامل.
@@ -8,6 +8,7 @@ const VARIANTS = {
   primary: 'bg-brand-700 text-white shadow-sm',
   secondary: 'bg-white text-ink border border-black/10',
   soft: 'bg-brand-100 text-brand-700',
+  danger: 'bg-white text-red-600 border border-red-200',
 }
 
 const SIZES = {

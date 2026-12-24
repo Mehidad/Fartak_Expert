@@ -30,6 +30,12 @@ export const faDateTime = (iso) =>
     ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { ...tehran, dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
     : '—'
 
+/* فقط ساعت — برای «آخرین ذخیره: ۱۴:۳۲» */
+export const faTime = (iso) =>
+  iso
+    ? new Intl.DateTimeFormat('fa-IR', { ...tehran, timeStyle: 'short' }).format(new Date(iso))
+    : '—'
+
 /* تاریخ شمسی امروز، مثل: «یکشنبه ۸ آذر ۱۴۰۳» */
 export const faToday = () =>
   new Intl.DateTimeFormat('fa-IR-u-ca-persian', { ...tehran, dateStyle: 'full' }).format(new Date())

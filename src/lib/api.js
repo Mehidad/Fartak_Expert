@@ -6,9 +6,8 @@
   - خطاها با کد 400 و بدنهٔ { code, message, details }
   - شناسه‌ها رشته هستند (اسنوفلِیک ۶۴بیتی)
 */
-
+import { API_BASE } from './config'
 import { getAccessToken, getRefreshToken, setTokens } from './auth'
-import { API_BASE, LOGIN_URL } from './config'
 
 /* خطای استاندارد اپ — صفحه‌ها فقط با همین کار می‌کنند */
 export class ApiError extends Error {
@@ -22,13 +21,12 @@ export class ApiError extends Error {
 
 /* خطای شبکه (بک‌اند در دسترس نیست) — provider با این حالت به mock سوئیچ می‌کند */
 const networkError = () => Object.assign(new Error('بک‌اند در دسترس نیست'), { isNetworkError: true })
-const REFRESH_BASE = LOGIN_URL || API_BASE
 
 async function tryRefresh() {
   const refreshToken = getRefreshToken()
   if (!refreshToken) return false
   try {
-    const res = await fetch(`${REFRESH_BASE}/api/auth/refresh`, {
+    const res = await fetch(`${API_BASE}/api/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -95,10 +93,17 @@ export const api = {
   fileDetail: (id) => request(`/api/experts/me/requests/${id}`),
 
   /*
-    ثبت گزارش بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
+    ثبت بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
     بدنه: { growthStageCode, growthStageTitle, statusNotes, scheduledAtUtc, visitKind,
             visitNeedKeys, reviewNotes, checklistItems[{key,checked,condition}],
             checklistNotes, photos[{fileName,contentType,dataBase64}] }
+
+    جریان دو فازی UI — هر دو فاز با همین endpoint:
+    - فاز زمان‌بندی (پیش از بازدید مزرعه): بدنهٔ کامل با checklistItems خالی و
+      checklistNotes و photos تهی — یعنی «زمان‌بندی ثبت شد، گزارش در انتظار بازدید».
+    - فاز گزارش میدانی (پس از بازدید): همان endpoint با بدنهٔ کامل (چک‌لیست + عکس‌ها).
+      بک‌اند اگر برای همین پرونده بازدیدِ بدون‌گزارشی دارد، همان رکورد را به‌روزرسانی
+      کند (upsert) نه اینکه رکورد دوم بسازد.
   */
   createVisit: (requestId, payload) =>
     request(`/api/experts/me/requests/${requestId}/visits`, { method: 'POST', body: payload }),
