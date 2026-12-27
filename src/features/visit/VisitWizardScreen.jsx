@@ -291,7 +291,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
           گام بعدی: «گزارش چک‌لیست بازدید» باید پس از بازدید حضوری از مزرعه تکمیل و ثبت نهایی شود.
         </p>
 
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */
+        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
         {result.backendReady === false && !isDemoMode() && (
           <p className="mt-2 rounded-2xl bg-surface px-4 py-3 text-[11px] font-bold leading-relaxed text-muted">
             توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
@@ -331,7 +331,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
           </p>
         )}
 
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */
+        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
         {result.backendReady === false && !isDemoMode() && (
           <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
             توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
@@ -354,7 +354,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
 
   return (
     <>
-      {/* سربرگ فریم‌های فیگما: عنوان راست + دکمه بک دایره‌ای چپ */
+      {/* سربرگ فریم‌های فیگما: عنوان راست + دکمه بک دایره‌ای چپ */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 text-right">
           <p className="text-[11px] text-muted">درخواست تخصیص نهاده کشاورزی</p>
@@ -378,13 +378,13 @@ export default function VisitWizardScreen({ id, query = '' }) {
 
       <Stepper title={`مرحله ${STEPS[step]}`} steps={STEPS} activeIndex={step} className="mt-4" />
 
-      {/* رضایت خاطرِ ذخیره‌سازی — پاسخ به «اگر اینترنت قطع شود کارم کجاست؟» */
+      {/* رضایت خاطرِ ذخیره‌سازی — پاسخ به «اگر اینترنت قطع شود کارم کجاست؟» */}
       <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold text-muted">
         <Save className="size-3.5 text-brand-600" />
         ذخیرهٔ خودکار فعال است{lastSavedAt ? ` — آخرین ذخیره: ${faTime(lastSavedAt)}` : ''}
       </p>
 
-      {/* بنر آفلاین — تا کاربر مطمئن باشد با قطع اینترنت چیزی از دست نمی‌رود */
+      {/* بنر آفلاین — تا کاربر مطمئن باشد با قطع اینترنت چیزی از دست نمی‌رود */}
       {!online && (
         <div className="mt-3 flex items-start gap-2.5 rounded-[18px] bg-gradient-to-l from-gold-100 to-gold-50 p-3.5 text-gold-700 ring-1 ring-gold-300/50">
           <WifiOff className="mt-0.5 size-4 shrink-0" />
@@ -394,7 +394,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
         </div>
       )}
 
-      {/* بنر بازیابی پیش‌نویس — فقط بعد از ورود دوباره به یک فرم ناتمام */
+      {/* بنر بازیابی پیش‌نویس — فقط بعد از ورود دوباره به یک فرم ناتمام */}
       {restored && !resumeDismissed && (
         <div className="mt-3 flex items-start justify-between gap-2 rounded-[18px] border border-brand-200 bg-brand-50 p-3.5">
           <div className="flex items-start gap-2.5">

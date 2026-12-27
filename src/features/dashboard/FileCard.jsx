@@ -19,7 +19,7 @@ export default function FileCard({ request: r, actionLabel = 'مشاهده پر�
       }`}
     >
       <div className="p-4 pb-3">
-        {/* ردیف بالا: کد رهگیری + بج «پرونده جدید» */
+        {/* ردیف بالا: کد رهگیری + بج «پرونده جدید» */}
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-lg bg-black/[0.04] px-2 py-0.5 font-mono text-[11px] font-bold text-muted" dir="ltr">
             {r.trackingCode}
@@ -27,7 +27,7 @@ export default function FileCard({ request: r, actionLabel = 'مشاهده پر�
           {isNew && <Badge tone="gold">پرونده جدید</Badge>}
         </div>
 
-        {/* نام کشاورز + آیکون — آیکون لبه راست، نام چسبیده به آن (مطابق فیگما) */
+        {/* نام کشاورز + آیکون — آیکون لبه راست، نام چسبیده به آن (مطابق فیگما) */}
         <div className="mt-3 flex items-start justify-start gap-3">
           <span
             className={`grid size-11 shrink-0 place-items-center rounded-[14px] ${
@@ -45,7 +45,7 @@ export default function FileCard({ request: r, actionLabel = 'مشاهده پر�
         </div>
       </div>
 
-      {/* پانویس: وضعیت + لینک جزئیات */
+      {/* پانویس: وضعیت + لینک جزئیات */}
       <div className="border-t border-line/80 px-4 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted">{r.statusTitle}</span>

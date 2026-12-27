@@ -30,18 +30,18 @@ export default function Stepper({
     <div
       className={`no-scrollbar flex items-center gap-2 overflow-x-auto rounded-2xl bg-white px-3 py-2.5 shadow-soft ring-1 ring-black/[0.04] ${className}`}
     >
-      {/* نوار سبز عمودی — علامتِ شروع مراحل */
+      {/* نوار سبز عمودی — علامتِ شروع مراحل */}
       <span className="h-9 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-brand-600 to-brand-800" aria-hidden />
 
-      {/* عنوان مرحله فعلی */
+      {/* عنوان مرحله فعلی */}
       <span className="shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-black text-ink">
         {title}
       </span>
 
-      {/* جداکننده */
+      {/* جداکننده */}
       <span className="h-7 w-px shrink-0 bg-line" aria-hidden />
 
-      {/* چیپ مراحل */
+      {/* چیپ مراحل */}
       {steps.map((step, i) => {
         const active = i === activeIndex
         const base = `shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm transition ${
@@ -63,7 +63,7 @@ export default function Stepper({
         )
       })}
 
-      {/* لینک انتهایی — با ms-auto همیشه تا انتهای نوار (چپ در RTL) می‌رود */
+      {/* لینک انتهایی — با ms-auto همیشه تا انتهای نوار (چپ در RTL) می‌رود */}
       {trailing &&
         (trailing.href ? (
           <a href={trailing.href} className="ms-auto shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-brand-700 transition hover:bg-brand-50">

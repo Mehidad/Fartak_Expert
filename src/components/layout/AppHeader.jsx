@@ -7,7 +7,7 @@ export default function AppHeader({ unreadCount = 0 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.05] bg-white/85 backdrop-blur-xl">
       <div className="flex items-center justify-between px-5 py-3">
-        {/* لوگو: نشان برگ در قاب سبز + «فرتاک» + زیرنویس نقش */
+        {/* لوگو: نشان برگ در قاب سبز + «فرتاک» + زیرنویس نقش */}
         <a href="#/dashboard" className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-[14px] bg-gradient-to-b from-brand-600 to-brand-800 text-white shadow-soft">
             <Leaf className="size-5 -rotate-45" strokeWidth={2.5} />

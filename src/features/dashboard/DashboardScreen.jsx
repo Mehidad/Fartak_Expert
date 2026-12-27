@@ -61,7 +61,7 @@ export default function DashboardScreen() {
 
       {state.unread > 0 && <NotifStrip count={state.unread} />}
 
-      {/* پرونده‌های من */
+      {/* پرونده‌های من */}
       <section className="mt-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-black">پرونده‌های من</h2>
@@ -91,7 +91,7 @@ export default function DashboardScreen() {
         </div>
       </section>
 
-      {/* بازدید بعدی و هشدارها — از دیتای واقعی پرونده‌ها تغذیه می‌شوند (بدون هاردکد مزرعه) */
+      {/* بازدید بعدی و هشدارها — از دیتای واقعی پرونده‌ها تغذیه می‌شوند (بدون هاردکد مزرعه) */}
       {!isEmpty && (
         <>
           <AttentionSection requests={state.requests} />

@@ -54,7 +54,7 @@ export default function NextVisitSection({ requests = [] }) {
       </div>
 
       <div className="mt-3 overflow-hidden rounded-[24px] shadow-lift ring-1 ring-black/[0.05]">
-        {/* عکس تیره مزرعه با اطلاعات روی آن — همه از پرونده واقعی */
+        {/* عکس تیره مزرعه با اطلاعات روی آن — همه از پرونده واقعی */}
         <div className="relative">
           <img src={fieldPhoto} alt={farmName} className="h-48 w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
@@ -70,7 +70,7 @@ export default function NextVisitSection({ requests = [] }) {
           </div>
         </div>
 
-        {/* نیازهای واقعی کشاورز + دکمه‌ها */
+        {/* نیازهای واقعی کشاورز + دکمه‌ها */}
         <div className="bg-white p-4">
           {todos ? (
             <ul className="space-y-2.5">
@@ -87,7 +87,7 @@ export default function NextVisitSection({ requests = [] }) {
             <p className="text-xs text-muted">این کشاورز نیاز مشخصی ثبت نکرده است؛ در بازدید مشخص می‌شود.</p>
           )}
 
-          {/* دکمه اصلی: تا وقتی زمانی ست نشده «ثبت بازدید»؛ بعد از ست شدن «چک‌لیست بازدید» */
+          {/* دکمه اصلی: تا وقتی زمانی ست نشده «ثبت بازدید»؛ بعد از ست شدن «چک‌لیست بازدید» */}
           <Button
             variant="primary"
             full

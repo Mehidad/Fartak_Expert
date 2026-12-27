@@ -76,7 +76,7 @@ export default function FileDetailsScreen({ id }) {
 
   return (
     <>
-      {/* سربرگ فریم فیگما: دکمه بک راست + عنوان وسط + بج کد رهگیری چپ */
+      {/* سربرگ فریم فیگما: دکمه بک راست + عنوان وسط + بج کد رهگیری چپ */}
       <div className="flex items-center justify-between gap-3">
         <a
           href="#/files"
@@ -90,7 +90,7 @@ export default function FileDetailsScreen({ id }) {
       </div>
       <p className="mt-1.5 text-right text-xs leading-relaxed text-muted">اطلاعات کشاورز، مزرعه و درخواست‌های حمایت را بررسی کنید.</p>
 
-      {/* نوار مراحل — وضعیت فعلی پرونده در جریان بررسی کارشناس */
+      {/* نوار مراحل — وضعیت فعلی پرونده در جریان بررسی کارشناس */}
       <Stepper
         title={`مرحله ${FLOW_STEPS[stage]}`}
         steps={FLOW_STEPS}
@@ -99,7 +99,7 @@ export default function FileDetailsScreen({ id }) {
         trailing={{ label: 'ثبت بازدید', href: `#/visit/${r.id}` }}
       />
 
-      {/* اطلاعات کشاورز */
+      {/* اطلاعات کشاورز */}
       <section className="mt-4 rounded-[22px] bg-white p-4 shadow-soft ring-1 ring-black/[0.04]">
         <div className="flex items-center justify-start gap-2.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
@@ -129,7 +129,7 @@ export default function FileDetailsScreen({ id }) {
         </div>
       </section>
 
-      {/* مزرعه و درخواست */
+      {/* مزرعه و درخواست */}
       <section className="mt-3 rounded-[22px] bg-white p-4 shadow-soft ring-1 ring-black/[0.04]">
         <div className="flex items-center justify-start gap-2.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-gold-100 text-gold-600 ring-1 ring-gold-300/50">
@@ -148,7 +148,7 @@ export default function FileDetailsScreen({ id }) {
             </span>
           </Row>
           <Row label="مساحت گندم">{faNum(r.wheatAreaHectares)} هکتار</Row>
-          {/* فیلدهای اختصاصی جزئیات — تا وقتی بک‌اند نداده باشد مخفی می‌مانند */
+          {/* فیلدهای اختصاصی جزئیات — تا وقتی بک‌اند نداده باشد مخفی می‌مانند */}
           {r.cropTitle && <Row label="نوع محصول">{r.cropTitle}</Row>}
           {r.plantedAtUtc && <Row label="تاریخ کاشت">{faDate(r.plantedAtUtc)}</Row>}
           {hasCoords && (
@@ -173,7 +173,7 @@ export default function FileDetailsScreen({ id }) {
         </div>
       </section>
 
-      {/* نوار اکشن — ورود به جریان ثبت بازدید + مسیریابی */
+      {/* نوار اکشن — ورود به جریان ثبت بازدید + مسیریابی */}
       <div className="mt-4 grid gap-2">
         <Button variant="primary" full size="lg" icon={CalendarPlus} onClick={() => (window.location.hash = `#/visit/${r.id}`)}>
           ثبت بازدید

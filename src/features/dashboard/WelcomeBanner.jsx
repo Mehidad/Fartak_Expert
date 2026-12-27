@@ -17,7 +17,7 @@ function LeafDecor({ className }) {
 export default function WelcomeBanner({ name, subtitle }) {
   return (
     <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-bl from-brand-700 via-brand-900 to-[#0a2e1f] p-5 text-white shadow-lift ring-1 ring-white/10">
-      {/* هایلایت شیشه‌ای بالای بنر */
+      {/* هایلایت شیشه‌ای بالای بنر */}
       <span className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" aria-hidden />
       <LeafDecor className="absolute -bottom-10 -left-8 size-44 text-white/[0.08]" />
       <LeafDecor className="absolute -top-10 -right-10 size-36 rotate-180 text-white/[0.05]" />

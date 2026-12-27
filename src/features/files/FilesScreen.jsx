@@ -56,7 +56,7 @@ export default function FilesScreen() {
       </div>
       <p className="mt-1 text-xs text-muted">پرونده‌هایی که فرتاک به شما تخصیص داده است.</p>
 
-      {/* چیپ‌های فیلتر وضعیت */
+      {/* چیپ‌های فیلتر وضعیت */}
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
         <FilterChip active={status === 'all'} onClick={() => setStatus('all')}>همه</FilterChip>
         {statuses.map((code) => {
@@ -79,7 +79,7 @@ export default function FilesScreen() {
         </div>
       )}
 
-      {/* صفحه‌بندی سمت سرور */
+      {/* صفحه‌بندی سمت سرور */}
       <div className="mt-5 flex items-center justify-between gap-3 rounded-[20px] bg-white px-3 py-2.5 shadow-soft ring-1 ring-black/[0.04]">
         <button
           type="button"
