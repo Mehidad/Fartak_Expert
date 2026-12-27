@@ -86,8 +86,8 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
                   <Badge key={n} tone="gray">{n}</Badge>
                 ))}
               </span>
-            )}
-          </FieldRow>
+            </FieldRow>
+          )}
           {hasCoords && (
             <FieldRow label="مختصات جغرافیایی">
               <span className="font-mono text-xs" dir="ltr">
