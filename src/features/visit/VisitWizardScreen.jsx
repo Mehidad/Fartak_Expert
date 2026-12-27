@@ -1,10 +1,11 @@
 /*
-  VisitWizardScreen — جریان «ثبت بازدید» در دو فازِ جدا (مطابق منطق میدانی و فریم‌های فیگما):
+  VisitWizardScreen — جریان «ثبت وضعیت و زمان‌بندی بازدید» در دو فازِ جدا (مطابق فریم‌های فیگما):
 
-    فاز ۱ — ثبت وضعیت و زمان‌بندی (قبل از بازدید مزرعه):
+    فاز ۱ — ثبت وضعیت و زمان‌بندی (قبل از بازدید مزرعه) — ۳ مرحله:
       ۱) ثبت وضعیت   ۲) زمان بازدید   ۳) بررسی اطلاعات
       → «تأیید و ثبت زمان‌بندی بازدید» یک POST با چک‌لیست خالی می‌زند
-        (یعنی: زمان‌بندی ثبت شد؛ گزارش در انتظار بازدید میدانی).
+      → صفحهٔ پایانی: «زمان‌بندی ثبت شد» + «منتظر تأیید کشاورز بمانید».
+      جریان همین‌جا تمام می‌شود؛ ادامهٔ کار پس از تأیید کشاورز/ایجنت است.
 
     فاز ۲ — گزارش بازدید میدانی (پس از بازدید حضوری از مزرعه):
       ۴) چک‌لیست بازدید → «ثبت نهایی و بازگشت به پیشخوان»
@@ -12,45 +13,47 @@
 
   ذخیرهٔ خودکار (UX): هر تغییر فرم ۶۰۰ms بعد در localStorage ذخیره می‌شود؛
   با قطع اینترنت یا بستن صفحه هیچ‌چیز از دست نمی‌رود و در ورود بعدی با بنر
-  «گزارش ناتمام بازیابی شد» ادامه پیدا می‌کند. پیش‌نویس بعد از ثبت نهایی پاک می‌شود.
+  «فرم ناتمام بازیابی شد» ادامه پیدا می‌کند. پیش‌نویس بعد از ثبت نهایی گزارش پاک می‌شود.
 
-  اعلان کشاورز/ایجنت: با ثبت فاز ۱، متن توضیح مختصر (farmerNotice — قالب خودکار
-  یا ویرایش‌شدهٔ کارشناس) در payload می‌رود تا بک‌اند برای کشاورز و ایجنت کشاورز
-  بفرستد؛ صفحهٔ موفقیت همان پیام و وضعیت تأیید هر دو را نشان می‌دهد.
+  بدون mock: ثبت فقط با POST واقعی /api/experts/me/requests/{id}/visits انجام می‌شود؛
+  اگر endpoint آماده نباشد پیام شفاف با مسیر دقیق endpoint نمایش داده می‌شود
+  و هیچ پاسخ موفقِ ساختگی ساخته نمی‌شود.
 
   سربرگ هر فریم: دکمه بک دایره‌ای (طبق نظر طراح) + عنوان مرحله + Stepper.
   دکمه بک: در فرم ۱ به جزئیات پرونده برمی‌گردد؛ در بقیه یک مرحله عقب می‌رود.
 */
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarCheck, CheckCircle2, ClipboardList, History, MessageSquareText, RotateCcw, Save, WifiOff, X } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CheckCircle2, ClipboardList, History, Hourglass, RotateCcw, Save, WifiOff, X } from 'lucide-react'
 import Stepper from '../../components/ui/Stepper.jsx'
 import { Button } from '../../components/ui'
-import { data, isDemoMode } from '../../lib/provider'
+import { data } from '../../lib/provider'
 import { clearVisitDraft, loadVisitDraft, saveVisitDraft, tehranDayKey, useOnlineStatus } from '../../lib/visitDraft'
 import { faTime, relativeTime } from '../../utils/format'
-import { CHECKLIST_ITEMS, GROWTH_STAGES, faVisitSlot, tehranDay, tehranSlotToUtcIso, effectiveFarmerNotice } from './constants'
+import { CHECKLIST_ITEMS, REQUEST_STATUS_OPTIONS, faVisitSlot, tehranDay, tehranSlotToUtcIso, effectiveFarmerNotice } from './constants'
 import StatusStep from './StatusStep.jsx'
 import ScheduleStep from './ScheduleStep.jsx'
 import ReviewStep from './ReviewStep.jsx'
 import ChecklistStep from './ChecklistStep.jsx'
 
-const STEPS = ['ثبت وضعیت', 'زمان بازدید', 'بررسی اطلاعات', 'چک‌لیست بازدید']
+/* فاز ۱ سه مرحله دارد؛ مرحلهٔ ۴ (ایندکس ۳) فاز گزارش میدانی است و از داشبورد وارد می‌شود */
+const STEPS = ['ثبت وضعیت', 'زمان بازدید', 'بررسی اطلاعات']
 
 const TITLES = [
-  { title: 'ثبت وضعیت مزرعه', subtitle: 'وضعیت فعلی مزرعه و مرحله رشد محصول را ثبت کنید.' },
+  { title: 'ثبت وضعیت و زمان‌بندی بازدید', subtitle: 'وضعیت جدید پرونده را انتخاب و توضیحات بررسی را ثبت کنید.' },
   { title: 'زمان‌بندی بازدید', subtitle: 'برای مزرعه این کشاورز، برنامه بازدید را ثبت کنید.' },
-  { title: 'بررسی و تأیید اطلاعات کشاورز', subtitle: 'اطلاعات مزرعه، نیازهای کاشت و محصول را یک‌جا بررسی کنید.' },
+  { title: 'بررسی و تأیید اطلاعات', subtitle: 'اطلاعات پرونده و زمان‌بندی را یک‌جا بررسی و ثبت نهایی کنید.' },
   { title: 'گزارش چک‌لیست بازدید میدانی', subtitle: 'پس از بازدید حضوری از مزرعه، ارزیابی‌ها و گزارش نهایی را ثبت کنید.' },
 ]
 
 const EMPTY_FORM = {
-  growthStage: null,
+  statusOption: null,
   statusNotes: '',
+  recommendedAttachments: [],
   scheduledDay: null,
   scheduledHour: null,
   scheduledAtUtc: null,
   visitKind: 'in_person',
-  visitNeeds: [],
+  reviewItems: [],
   farmerNotice: '',
   farmerNoticeEdited: false,
   reviewNotes: '',
@@ -67,12 +70,13 @@ const freshForm = () => ({
 /* آیا پیش‌نویس محتوای واقعی دارد؟ (پیش‌نویس تقریباً خالی بنر «بازیابی» نمی‌گیرد) */
 const hasContent = (f = {}) =>
   Boolean(
-    f.growthStage ||
+    f.statusOption ||
       f.statusNotes ||
       f.scheduledAtUtc ||
       f.reviewNotes ||
       f.checklistNotes ||
-      f.visitNeeds?.length ||
+      f.reviewItems?.length ||
+      f.recommendedAttachments?.length ||
       f.photos?.length ||
       f.checklist?.some((c) => c.checked),
   )
@@ -80,9 +84,9 @@ const hasContent = (f = {}) =>
 /*
   ورود به ویزارد به ترتیب اولویت:
   ۱) ?step=N صریح (مثل «تغییر زمان» یا «چک‌لیست بازدید» داشبورد)
-  ۲) پیش‌نویس ذخیره‌شدهٔ همان پرونده (ادامهٔ کار ناتمام) — اگر زمان‌بندی کامل شده
-     باشد، مستقیم گزارش چک‌لیست؛ در غیر این صورت همان مرحلهٔ ناتمام
-  ۳) بدون پیش‌نویس: فرم ۱ (پروندهٔ زمان‌بندی‌شده بعد از لود در useEffect می‌رود فرم ۴)
+  ۲) پیش‌نویس ذخیره‌شدهٔ همان پرونده (ادامهٔ کار ناتمام) — اگر زمان‌بندی انتخاب شده
+     باشد، فرم ۳ (بررسی اطلاعات)؛ در غیر این صورت همان مرحلهٔ ناتمام
+  ۳) بدون پیش‌نویس: فرم ۱
 */
 function initialEntry(id, query) {
   const q = new URLSearchParams(query)
@@ -100,30 +104,38 @@ function initialEntry(id, query) {
     }
     return {
       fromUrl: false,
-      step: form.scheduledAtUtc ? 3 : Math.min(Math.max(Number(draft.step) || 0, 0), 3),
+      step: form.scheduledAtUtc ? 2 : Math.min(Math.max(Number(draft.step) || 0, 0), 3),
       draft,
     }
   }
   return { fromUrl: false, step: 0, draft: null }
 }
 
-/* payload نهایی مطابق قرارداد POST /api/experts/me/requests/{id}/visits */
+/*
+  payload نهایی مطابق قرارداد POST /api/experts/me/requests/{id}/visits:
+  statusOptionCode/statusOptionTitle (وضعیت جدید پرونده — از lookup مشترک),
+  statusNotes, recommendedAttachments (ضمیمه‌های پیشنهادی), scheduledAtUtc,
+  visitKind, reviewItemKeys (موارد بررسی در بازدید — از lookup مشترک),
+  farmerNotice (پیام کشاورز/ایجنت), reviewNotes,
+  فاز گزارش: checklistItems[{key,checked,condition}], checklistNotes, photos[]
+*/
 function buildPayload(form, request) {
-  const stage = GROWTH_STAGES.find((s) => s.code === form.growthStage)
+  const statusOpt = REQUEST_STATUS_OPTIONS.find((s) => s.code === form.statusOption)
   return {
-    /* فرم ۱ */
-    growthStageCode: stage?.code ?? null,
-    growthStageTitle: stage?.title ?? null,
+    /* فرم ۱ — ثبت وضعیت */
+    statusOptionCode: statusOpt?.code ?? null,
+    statusOptionTitle: statusOpt?.title ?? null,
     statusNotes: form.statusNotes || null,
+    recommendedAttachments: form.recommendedAttachments.length > 0 ? form.recommendedAttachments : null,
     /* فرم ۲ — اگر در همین نشست انتخاب نشده، از زمان‌بندی ثبت‌شدهٔ پرونده */
     scheduledAtUtc: form.scheduledAtUtc ?? request?.nextVisitAtUtc ?? null,
     visitKind: form.visitKind,
-    visitNeedKeys: form.visitNeeds,
+    reviewItemKeys: form.reviewItems.length > 0 ? form.reviewItems : null,
     /* پیام توضیح مختصر برای کشاورز و ایجنت کشاورز — با ثبت زمان ارسال می‌شود */
     farmerNotice: effectiveFarmerNotice(form, request) || null,
     /* فرم ۳ */
     reviewNotes: form.reviewNotes || null,
-    /* فرم ۴ */
+    /* فرم ۴ — فاز گزارش میدانی */
     checklistItems: form.checklist.map((item) => ({ key: item.key, checked: item.checked, condition: item.condition ?? null })),
     checklistNotes: form.checklistNotes || null,
     /* عکس‌ها: تا وقتی endpoint آپلود آماده نشده، base64 داخل خود ثبت می‌رود */
@@ -152,7 +164,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
   const [resumeDismissed, setResumeDismissed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null) /* رشتهٔ آمادهٔ نمایش */
-  const [result, setResult] = useState(null) /* { kind: 'scheduled' | 'report', backendReady, approvals } */
+  const [result, setResult] = useState(null) /* { kind: 'scheduled' | 'report', approvals } */
   const [lastSavedAt, setLastSavedAt] = useState(entry.draft?.savedAt ?? null)
   const online = useOnlineStatus()
   const skipAutosave = useRef(false)
@@ -228,7 +240,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
       saveVisitDraft(id, { step: 3, form, savedAt, dayKey: tehranDayKey() })
       setLastSavedAt(savedAt)
       skipAutosave.current = true
-      setResult({ kind: 'scheduled', backendReady: res?.backendReady, approvals: res?.approvals ?? null })
+      setResult({ kind: 'scheduled', approvals: res?.approvals ?? null })
     } catch (error) {
       setSubmitError(submitErrorText(error, 'ثبت زمان‌بندی ممکن نشد؛ دوباره تلاش کنید.'))
     } finally {
@@ -242,10 +254,10 @@ export default function VisitWizardScreen({ id, query = '' }) {
     setSubmitError(null)
     try {
       const payload = buildPayload(form, state.request)
-      const res = await data.createVisit(id, payload)
+      await data.createVisit(id, payload)
       clearVisitDraft(id)
       setRestored(false)
-      setResult({ kind: 'report', backendReady: res?.backendReady })
+      setResult({ kind: 'report' })
     } catch (error) {
       setSubmitError(submitErrorText(error, 'ثبت گزارش ممکن نشد؛ دوباره تلاش کنید.'))
     } finally {
@@ -278,15 +290,23 @@ export default function VisitWizardScreen({ id, query = '' }) {
     )
   }
 
-  /* صفحهٔ موفقیت فاز ۱ — زمان‌بندی ثبت شد؛ چک‌لیست مالِ بعد از بازدید مزرعه است */
+  /*
+    صفحهٔ موفقیت فاز ۱ — «زمان‌بندی ثبت شد» + انتظار برای تأیید کشاورز/ایجنت.
+    مطابق جریان فیگما: کار کارشناس در این نقطه تمام است و باید منتظر تأیید بماند؛
+    پاسخ (تأیید یا درخواست تغییر زمان) در اعلان‌ها و همین پرونده نمایش داده می‌شود.
+  */
   if (result?.kind === 'scheduled') {
     const iso = form.scheduledAtUtc ?? state.request?.nextVisitAtUtc
+    const approvals = result.approvals ?? [
+      { role: 'farmer', roleTitle: 'کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+      { role: 'agent', roleTitle: 'ایجنت کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+    ]
     return (
       <div className="mt-10 rounded-[24px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
           <CalendarCheck className="size-9" />
         </span>
-        <h1 className="mt-4 text-lg font-black">زمان‌بندی بازدید ثبت شد</h1>
+        <h1 className="mt-4 text-lg font-black">زمان‌بندی ثبت شد</h1>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           زمان بازدید پروندهٔ <span className="font-mono font-bold" dir="ltr">{state.request.trackingCode}</span> ثبت شد و پیام توضیح برای کشاورز و ایجنت کشاورز ارسال می‌شود.
         </p>
@@ -295,11 +315,22 @@ export default function VisitWizardScreen({ id, query = '' }) {
           <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-xs font-bold text-brand-700">زمان بازدید: {faVisitSlot(iso)}</p>
         )}
 
+        {/* نوار انتظار — کار کارشناس تمام است؛ ادامهٔ جریان پس از تأیید کشاورز/ایجنت */}
+        <div className="mt-3 rounded-[20px] bg-gradient-to-l from-gold-100 to-gold-50 p-4 ring-1 ring-gold-300/50">
+          <div className="flex items-center justify-center gap-2 text-gold-700">
+            <Hourglass className="size-4" />
+            <p className="text-xs font-black">منتظر تأیید کشاورز بمانید</p>
+          </div>
+          <p className="mt-1.5 text-[11px] font-bold leading-relaxed text-gold-700">
+            تا زمانی که کشاورز و ایجنت کشاورز زمان را تأیید نکنند، بازدید نهایی نشده است؛ پاسخ آن‌ها در اعلان‌ها و همین پرونده نمایش داده می‌شود.
+          </p>
+        </div>
+
         {/* کارت پیام — توضیح مختصری که برای کشاورز و ایجنت کشاورز می‌رود؛ آن‌ها تأیید یا درخواست تغییر می‌دهند */}
         <div className="mt-3 rounded-[20px] bg-white p-4 text-right shadow-soft ring-1 ring-black/[0.04]">
           <div className="flex items-center justify-start gap-2.5">
             <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
-              <MessageSquareText className="size-5" />
+              <ClipboardList className="size-5" />
             </span>
             <div className="min-w-0 text-right">
               <h2 className="text-sm font-black">پیام برای کشاورز و ایجنت کشاورز</h2>
@@ -310,10 +341,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
             {effectiveFarmerNotice(form, state.request)}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {(result.approvals ?? [
-              { role: 'farmer', roleTitle: 'کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
-              { role: 'agent', roleTitle: 'ایجنت کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
-            ]).map((a) => (
+            {approvals.map((a) => (
               <span
                 key={a.role}
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${
@@ -328,38 +356,25 @@ export default function VisitWizardScreen({ id, query = '' }) {
               </span>
             ))}
           </div>
-          <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
-            پاسخ کشاورز یا ایجنت (تأیید یا درخواست تغییر زمان) در اعلان‌ها و همین پرونده نمایش داده می‌شود.
-          </p>
         </div>
-
-        <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
-          گام بعدی: «گزارش چک‌لیست بازدید» باید پس از بازدید حضوری از مزرعه تکمیل و ثبت نهایی شود.
-        </p>
-
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
-        {result.backendReady === false && !isDemoMode() && (
-          <p className="mt-2 rounded-2xl bg-surface px-4 py-3 text-[11px] font-bold leading-relaxed text-muted">
-            توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
-          </p>
-        )}
 
         <div className="mt-5 grid gap-2">
           <Button variant="primary" full size="lg" icon={ClipboardList} onClick={() => (window.location.hash = '#/dashboard')}>
             بازگشت به پیشخوان
           </Button>
-          <Button variant="secondary" full onClick={() => { setResult(null); setStep(3) }}>
-            تکمیل گزارش بازدید میدانی
+          <Button variant="secondary" full onClick={() => (window.location.hash = `#/file/${id}`)}>
+            مشاهده پرونده
           </Button>
-          <p className="text-[11px] leading-relaxed text-muted">دکمهٔ دوم فقط وقتی که در مزرعه هستید یا بازدید انجام شده است.</p>
         </div>
+        <p className="mt-3 text-[11px] leading-relaxed text-muted">
+          «گزارش چک‌لیست بازدید» فقط پس از بازدید حضوری از مزرعه و از کارت پروندهٔ زمان‌بندی‌شده در پیشخوان ثبت می‌شود.
+        </p>
       </div>
     )
   }
 
   /* صفحهٔ موفقیت فاز ۲ — گزارش بازدید میدانی ثبت نهایی شد */
   if (result?.kind === 'report') {
-    const stageTitle = GROWTH_STAGES.find((s) => s.code === form.growthStage)?.title
     return (
       <div className="mt-10 rounded-[24px] bg-white p-6 text-center shadow-soft ring-1 ring-black/[0.04]">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
@@ -367,20 +382,12 @@ export default function VisitWizardScreen({ id, query = '' }) {
         </span>
         <h1 className="mt-4 text-lg font-black">بازدید با موفقیت ثبت شد</h1>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          گزارش بازدید پرونده <span className="font-mono font-bold" dir="ltr">{state.request.trackingCode}</span> ثبت شد
-          {stageTitle ? `؛ مرحله رشد «${stageTitle}»` : ''}.
+          گزارش بازدید پرونده <span className="font-mono font-bold" dir="ltr">{state.request.trackingCode}</span> ثبت و برای کشاورز و ایجنت کشاورز ارسال شد.
         </p>
 
         {(form.scheduledAtUtc || state.request?.nextVisitAtUtc) && (
           <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-xs font-bold text-brand-700">
             زمان بازدید: {faVisitSlot(form.scheduledAtUtc ?? state.request?.nextVisitAtUtc)}
-          </p>
-        )}
-
-        {/* وقتی بک‌اند هنوز endpoint ثبت بازدید را ندارد (۴۰۴) — ثبت فقط محلی است */}
-        {result.backendReady === false && !isDemoMode() && (
-          <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
-            توجه: endpoint ثبت بازدید هنوز روی بک‌اند آماده نیست و این ثبت فقط در مرورگر ذخیره شد.
           </p>
         )}
 
@@ -422,7 +429,20 @@ export default function VisitWizardScreen({ id, query = '' }) {
         </button>
       </div>
 
-      <Stepper title={`مرحله ${STEPS[step]}`} steps={STEPS} activeIndex={step} className="mt-4" />
+      {/* بنر انتظار پرونده — وقتی پرونده هنوز منتظر تکمیل اطلاعات از سوی کشاورز است (وضعیت فیگما) */}
+      {state.request.statusCode === 'submitted' && (
+        <div className="mt-3 flex items-start gap-2.5 rounded-[18px] bg-gradient-to-l from-gold-100 to-gold-50 p-3.5 text-gold-700 ring-1 ring-gold-300/50">
+          <History className="mt-0.5 size-4 shrink-0" />
+          <p className="text-[11px] font-bold leading-relaxed">این پرونده در انتظار تکمیل اطلاعات از سوی کشاورز است.</p>
+        </div>
+      )}
+
+      <Stepper
+        title={step === 3 ? 'گزارش بازدید' : `مرحله ${STEPS[step]} — ${step + 1} از ۳`}
+        steps={step === 3 ? ['ثبت وضعیت', 'زمان بازدید', 'بررسی اطلاعات', 'گزارش بازدید'] : STEPS}
+        activeIndex={step}
+        className="mt-4"
+      />
 
       {/* رضایت خاطرِ ذخیره‌سازی — پاسخ به «اگر اینترنت قطع شود کارم کجاست؟» */}
       <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold text-muted">
@@ -446,7 +466,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
           <div className="flex items-start gap-2.5">
             <History className="mt-0.5 size-4 shrink-0 text-brand-700" />
             <p className="text-[11px] font-bold leading-relaxed text-brand-800">
-              گزارش ناتمام این بازدید بازیابی شد
+              فرم ناتمام این پرونده بازیابی شد
               {lastSavedAt && <> — آخرین ذخیره: <span className="font-normal">{relativeTime(lastSavedAt)}</span></>}
               <span className="block font-normal text-brand-700">از همین‌جا ادامه دهید؛ هر تغییری بلافاصله روی دستگاه ذخیره می‌شود.</span>
             </p>
