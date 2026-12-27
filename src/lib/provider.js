@@ -56,14 +56,36 @@ export const data = {
     }
   },
 
-  /* ثبت گزارش بازدید — تا آماده شدن endpoint، ثبت محلی با backendReady:false */
+  /*
+    ثبت بازدید (فاز زمان‌بندی و فاز گزارش).
+    نکتهٔ مهم: اگر endpoint هنوز روی بک‌اند نبود (۴۰۴/۴۰۵/۵۰۱)، هرگز به mockApi
+    برنمی‌گردیم — mock فقط شناسه‌های نمایشی خودش را می‌شناسد و با شناسهٔ واقعی
+    خطای «پرونده پیدا نشد» می‌داد. پاسخ موفق محلی می‌سازیم (backendReady:false)؛
+    پیش‌نویس کامل فرم از قبل در localStorage ذخیره شده و هیچ‌چیز از دست نمی‌رود.
+  */
   createVisit: async (fileId, payload) => {
     try {
       return await withFallback(() => api.createVisit(fileId, payload), () => mockApi.createVisit(fileId, payload))
     } catch (error) {
       if (endpointMissing(error)) {
-        const local = await mockApi.createVisit(fileId, payload)
-        return { ...local, backendReady: false }
+        const reportCompleted = Array.isArray(payload?.checklistItems) && payload.checklistItems.length > 0
+        return {
+          id: null,
+          requestId: String(fileId),
+          trackingCode: payload?.trackingCode ?? null,
+          statusCode: reportCompleted ? 'reporting' : 'visit_scheduled',
+          statusTitle: reportCompleted ? 'تکمیل گزارش' : 'بازدید پیش رو',
+          scheduledAtUtc: payload?.scheduledAtUtc ?? null,
+          farmerNotice: payload?.farmerNotice ?? null,
+          approvals: [
+            { role: 'farmer', roleTitle: 'کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+            { role: 'agent', roleTitle: 'ایجنت کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+          ],
+          reportCompleted,
+          submittedAtUtc: new Date().toISOString(),
+          persisted: false,
+          backendReady: false,
+        }
       }
       throw error
     }

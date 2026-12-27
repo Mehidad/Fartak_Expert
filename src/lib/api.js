@@ -95,8 +95,16 @@ export const api = {
   /*
     ثبت بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
     بدنه: { growthStageCode, growthStageTitle, statusNotes, scheduledAtUtc, visitKind,
-            visitNeedKeys, reviewNotes, checklistItems[{key,checked,condition}],
+            visitNeedKeys, reviewNotes, farmerNotice,
+            checklistItems[{key,checked,condition}],
             checklistNotes, photos[{fileName,contentType,dataBase64}] }
+
+    farmerNotice — توضیح مختصر برای کشاورز و ایجنت کشاورز؛ بک‌اند با ثبت زمان،
+    همین متن را برای هر دو ارسال می‌کند (اعلان + پیامک) و وضعیت تأییدشان
+    «در انتظار تأیید» ذخیره می‌شود تا با تأیید یا درخواست تغییر زمان به‌روز شود.
+
+    پاسخ: { requestId, trackingCode, statusCode, scheduledAtUtc, reportCompleted,
+            approvals[{role, roleTitle, status, statusTitle}], submittedAtUtc }
 
     جریان دو فازی UI — هر دو فاز با همین endpoint:
     - فاز زمان‌بندی (پیش از بازدید مزرعه): بدنهٔ کامل با checklistItems خالی و
@@ -104,6 +112,9 @@ export const api = {
     - فاز گزارش میدانی (پس از بازدید): همان endpoint با بدنهٔ کامل (چک‌لیست + عکس‌ها).
       بک‌اند اگر برای همین پرونده بازدیدِ بدون‌گزارشی دارد، همان رکورد را به‌روزرسانی
       کند (upsert) نه اینکه رکورد دوم بسازد.
+
+    قرارداد کامل بک‌اند (entity + endpointهای تأیید/تغییر زمان + اعلان‌ها) در
+    docs/expert-visit-scheduling-feature.md مخزن Fartak (بک‌اند) مستند شده است.
   */
   createVisit: (requestId, payload) =>
     request(`/api/experts/me/requests/${requestId}/visits`, { method: 'POST', body: payload }),

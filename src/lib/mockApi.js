@@ -157,22 +157,33 @@ export const mockApi = {
     - چک‌لیست خالی (فاز زمان‌بندی، قبل از بازدید مزرعه) → وضعیت «بازدید پیش رو»
       و nextVisitAtUtc از زمان انتخابی پر می‌شود؛ داشبورد دکمه «چک‌لیست بازدید» می‌دهد.
     - چک‌لیست کامل (فاز گزارش میدانی) → وضعیت «تکمیل گزارش».
+    پیام «توضیح مختصر» هم روی پرونده ذخیره می‌شود و وضعیت تأیید کشاورز/ایجنت
+    «در انتظار تأیید» می‌ماند تا پاسخ آن‌ها (تأیید یا درخواست تغییر زمان) برسد.
+    با شناسهٔ ناموجود هم خطا نمی‌دهیم — خروجی با همان شناسه ساخته می‌شود.
   */
   async createVisit(requestId, payload = {}) {
     await sleep(600)
     const base = REQUESTS.find((r) => String(r.id) === String(requestId))
-    if (!base) throw new Error('پرونده پیدا نشد')
     const reportCompleted = Array.isArray(payload.checklistItems) && payload.checklistItems.length > 0
-    base.statusCode = reportCompleted ? 'reporting' : 'visit_scheduled'
-    base.statusTitle = reportCompleted ? 'تکمیل گزارش' : 'بازدید پیش رو'
-    base.nextVisitAtUtc = payload.scheduledAtUtc ?? base.nextVisitAtUtc ?? null
+    if (base) {
+      base.statusCode = reportCompleted ? 'reporting' : 'visit_scheduled'
+      base.statusTitle = reportCompleted ? 'تکمیل گزارش' : 'بازدید پیش رو'
+      base.nextVisitAtUtc = payload.scheduledAtUtc ?? base.nextVisitAtUtc ?? null
+      base.farmerApprovalStatus = 'pending'
+      base.farmerApprovalNote = payload.farmerNotice ?? null
+    }
     return {
       id: '7107199254749001',
-      requestId: base.id,
-      trackingCode: base.trackingCode,
-      statusCode: base.statusCode,
-      statusTitle: base.statusTitle,
-      scheduledAtUtc: base.nextVisitAtUtc,
+      requestId: base?.id ?? String(requestId),
+      trackingCode: base?.trackingCode ?? payload.trackingCode ?? null,
+      statusCode: base?.statusCode ?? (reportCompleted ? 'reporting' : 'visit_scheduled'),
+      statusTitle: base?.statusTitle ?? (reportCompleted ? 'تکمیل گزارش' : 'بازدید پیش رو'),
+      scheduledAtUtc: payload.scheduledAtUtc ?? base?.nextVisitAtUtc ?? null,
+      farmerNotice: payload.farmerNotice ?? null,
+      approvals: [
+        { role: 'farmer', roleTitle: 'کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+        { role: 'agent', roleTitle: 'ایجنت کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+      ],
       reportCompleted,
       submittedAtUtc: new Date().toISOString(),
       persisted: false, /* در mock چیزی سمت سرور ذخیره نمی‌شود */
