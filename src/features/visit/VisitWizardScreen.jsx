@@ -14,17 +14,21 @@
   با قطع اینترنت یا بستن صفحه هیچ‌چیز از دست نمی‌رود و در ورود بعدی با بنر
   «گزارش ناتمام بازیابی شد» ادامه پیدا می‌کند. پیش‌نویس بعد از ثبت نهایی پاک می‌شود.
 
+  اعلان کشاورز/ایجنت: با ثبت فاز ۱، متن توضیح مختصر (farmerNotice — قالب خودکار
+  یا ویرایش‌شدهٔ کارشناس) در payload می‌رود تا بک‌اند برای کشاورز و ایجنت کشاورز
+  بفرستد؛ صفحهٔ موفقیت همان پیام و وضعیت تأیید هر دو را نشان می‌دهد.
+
   سربرگ هر فریم: دکمه بک دایره‌ای (طبق نظر طراح) + عنوان مرحله + Stepper.
   دکمه بک: در فرم ۱ به جزئیات پرونده برمی‌گردد؛ در بقیه یک مرحله عقب می‌رود.
 */
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarCheck, CheckCircle2, ClipboardList, History, RotateCcw, Save, WifiOff, X } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CheckCircle2, ClipboardList, History, MessageSquareText, RotateCcw, Save, WifiOff, X } from 'lucide-react'
 import Stepper from '../../components/ui/Stepper.jsx'
 import { Button } from '../../components/ui'
 import { data, isDemoMode } from '../../lib/provider'
 import { clearVisitDraft, loadVisitDraft, saveVisitDraft, tehranDayKey, useOnlineStatus } from '../../lib/visitDraft'
 import { faTime, relativeTime } from '../../utils/format'
-import { CHECKLIST_ITEMS, GROWTH_STAGES, faVisitSlot, tehranDay, tehranSlotToUtcIso } from './constants'
+import { CHECKLIST_ITEMS, GROWTH_STAGES, faVisitSlot, tehranDay, tehranSlotToUtcIso, effectiveFarmerNotice } from './constants'
 import StatusStep from './StatusStep.jsx'
 import ScheduleStep from './ScheduleStep.jsx'
 import ReviewStep from './ReviewStep.jsx'
@@ -47,6 +51,8 @@ const EMPTY_FORM = {
   scheduledAtUtc: null,
   visitKind: 'in_person',
   visitNeeds: [],
+  farmerNotice: '',
+  farmerNoticeEdited: false,
   reviewNotes: '',
   checklist: [],
   checklistNotes: '',
@@ -113,6 +119,8 @@ function buildPayload(form, request) {
     scheduledAtUtc: form.scheduledAtUtc ?? request?.nextVisitAtUtc ?? null,
     visitKind: form.visitKind,
     visitNeedKeys: form.visitNeeds,
+    /* پیام توضیح مختصر برای کشاورز و ایجنت کشاورز — با ثبت زمان ارسال می‌شود */
+    farmerNotice: effectiveFarmerNotice(form, request) || null,
     /* فرم ۳ */
     reviewNotes: form.reviewNotes || null,
     /* فرم ۴ */
@@ -144,7 +152,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
   const [resumeDismissed, setResumeDismissed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null) /* رشتهٔ آمادهٔ نمایش */
-  const [result, setResult] = useState(null) /* { kind: 'scheduled' | 'report', backendReady } */
+  const [result, setResult] = useState(null) /* { kind: 'scheduled' | 'report', backendReady, approvals } */
   const [lastSavedAt, setLastSavedAt] = useState(entry.draft?.savedAt ?? null)
   const online = useOnlineStatus()
   const skipAutosave = useRef(false)
@@ -220,7 +228,7 @@ export default function VisitWizardScreen({ id, query = '' }) {
       saveVisitDraft(id, { step: 3, form, savedAt, dayKey: tehranDayKey() })
       setLastSavedAt(savedAt)
       skipAutosave.current = true
-      setResult({ kind: 'scheduled', backendReady: res?.backendReady })
+      setResult({ kind: 'scheduled', backendReady: res?.backendReady, approvals: res?.approvals ?? null })
     } catch (error) {
       setSubmitError(submitErrorText(error, 'ثبت زمان‌بندی ممکن نشد؛ دوباره تلاش کنید.'))
     } finally {
@@ -280,12 +288,50 @@ export default function VisitWizardScreen({ id, query = '' }) {
         </span>
         <h1 className="mt-4 text-lg font-black">زمان‌بندی بازدید ثبت شد</h1>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          زمان بازدید پروندهٔ <span className="font-mono font-bold" dir="ltr">{state.request.trackingCode}</span> ثبت شد و کشاورز از برنامه مطلع می‌شود.
+          زمان بازدید پروندهٔ <span className="font-mono font-bold" dir="ltr">{state.request.trackingCode}</span> ثبت شد و پیام توضیح برای کشاورز و ایجنت کشاورز ارسال می‌شود.
         </p>
 
         {iso && (
           <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-xs font-bold text-brand-700">زمان بازدید: {faVisitSlot(iso)}</p>
         )}
+
+        {/* کارت پیام — توضیح مختصری که برای کشاورز و ایجنت کشاورز می‌رود؛ آن‌ها تأیید یا درخواست تغییر می‌دهند */}
+        <div className="mt-3 rounded-[20px] bg-white p-4 text-right shadow-soft ring-1 ring-black/[0.04]">
+          <div className="flex items-center justify-start gap-2.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-brand-100 text-brand-700 ring-1 ring-brand-200/60">
+              <MessageSquareText className="size-5" />
+            </span>
+            <div className="min-w-0 text-right">
+              <h2 className="text-sm font-black">پیام برای کشاورز و ایجنت کشاورز</h2>
+              <p className="mt-0.5 text-[11px] text-muted">هر دو می‌توانند زمان را تأیید کنند یا درخواست تغییر زمان بدهند</p>
+            </div>
+          </div>
+          <p className="mt-3 rounded-2xl bg-brand-50/70 p-3.5 text-[12px] font-medium leading-relaxed text-ink ring-1 ring-brand-200/50">
+            {effectiveFarmerNotice(form, state.request)}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {(result.approvals ?? [
+              { role: 'farmer', roleTitle: 'کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+              { role: 'agent', roleTitle: 'ایجنت کشاورز', status: 'pending', statusTitle: 'در انتظار تأیید' },
+            ]).map((a) => (
+              <span
+                key={a.role}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${
+                  a.status === 'approved'
+                    ? 'bg-brand-100 text-brand-800 ring-1 ring-brand-200/60'
+                    : a.status === 'change_requested'
+                      ? 'bg-gold-100 text-gold-700 ring-1 ring-gold-300/50'
+                      : 'bg-surface text-muted ring-1 ring-black/[0.04]'
+                }`}
+              >
+                {a.roleTitle}: {a.statusTitle ?? 'در انتظار تأیید'}
+              </span>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+            پاسخ کشاورز یا ایجنت (تأیید یا درخواست تغییر زمان) در اعلان‌ها و همین پرونده نمایش داده می‌شود.
+          </p>
+        </div>
 
         <p className="mt-3 rounded-2xl bg-gradient-to-l from-gold-100 to-gold-50 px-4 py-3 text-[11px] font-bold leading-relaxed text-gold-700 ring-1 ring-gold-300/50">
           گام بعدی: «گزارش چک‌لیست بازدید» باید پس از بازدید حضوری از مزرعه تکمیل و ثبت نهایی شود.

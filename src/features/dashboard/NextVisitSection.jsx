@@ -4,11 +4,14 @@
   - اگر پرونده‌ای زمان بازدید ثبت‌شده داشته باشد (nextVisitAtUtc) → زمان واقعی نمایش داده می‌شود.
   - اگر هنوز زمانی ست نشده باشد → بج «زمان بازدید تعیین نشده» + دکمه اصلی «ثبت بازدید»
     (چیز ساختگی نشان داده نمی‌شود).
+  - وقتی بک‌اند وضعیت تأیید کشاورز/ایجنت را بدهد (farmerApprovalStatus)،
+    چیپ وضعیت «در انتظار تأیید / تأیید شد / درخواست تغییر زمان» نشان داده می‌شود.
 */
-import { Clock, MapPin, Check, ClipboardList, Navigation, CalendarDays, FileText } from 'lucide-react'
+import { Clock, MapPin, Check, ClipboardList, Navigation, CalendarDays, FileText, UserCheck } from 'lucide-react'
 import { Button } from '../../components/ui'
 import fieldPhoto from '../../assets/field-photo.jpg'
 import { faDateTime, faNum } from '../../utils/format'
+import { APPROVAL_TITLES } from '../visit/constants'
 
 /* انتخاب پرونده شاخص: اول پرونده‌ای که بازدیدش زمان‌بندی شده، بعد پرونده نیازمند بررسی، بعد اولین پرونده */
 function pickFeatured(requests = []) {
@@ -69,6 +72,25 @@ export default function NextVisitSection({ requests = [] }) {
             </p>
           </div>
         </div>
+
+        {/* وضعیت تأیید زمان از سوی کشاورز/ایجنت — وقتی بک‌اند بدهد نمایش داده می‌شود */}
+        {scheduled && visit.farmerApprovalStatus && (
+          <div
+            className={`flex flex-wrap items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] font-bold ${
+              visit.farmerApprovalStatus === 'approved'
+                ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-200/60'
+                : visit.farmerApprovalStatus === 'change_requested'
+                  ? 'bg-gradient-to-l from-gold-100 to-gold-50 text-gold-700 ring-1 ring-gold-300/50'
+                  : 'bg-surface text-muted ring-1 ring-black/[0.04]'
+            }`}
+          >
+            <UserCheck className="size-3.5 shrink-0" />
+            {APPROVAL_TITLES[visit.farmerApprovalStatus] ?? 'وضعیت تأیید نامشخص'}
+            {visit.farmerApprovalStatus === 'change_requested' && visit.proposedVisitAtUtc && (
+              <span className="font-normal">— پیشنهاد کشاورز: {faDateTime(visit.proposedVisitAtUtc)}</span>
+            )}
+          </div>
+        )}
 
         {/* نیازهای واقعی کشاورز + دکمه‌ها */}
         <div className="bg-white p-4">
