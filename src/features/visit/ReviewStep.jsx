@@ -1,15 +1,17 @@
 /*
   فرم ۳ «بررسی اطلاعات» — آخرین فرم فاز ۱ (قبل از بازدید مزرعه):
-  خلاصهٔ زمان‌بندی + کارت اطلاعات کشاورز + کارت مشخصات مزرعه + مسیریابی + کارت پیام + یادداشت —
-  همه از دیتای واقعی پرونده (GET /api/experts/me/requests/{id}).
+  خلاصهٔ زمان‌بندی + کارت اطلاعات کشاورز + کارت مشخصات زمین و کشت (بخش ۲ فرم کشاورز)
+  + وضعیت منابع زمین (بخش ۳) + نیازها و توضیحات (بخش ۴) + مسیریابی + کارت پیام + یادداشت —
+  همه از دیتای واقعی پرونده (GET /api/experts/me/requests/{id}) با همان عنوان‌های فرم کشاورز.
+  هر فیلدی که در دیتا نیست (null) ردیفش مخفی می‌شود — هیچ آیتم ساختگی نمایش داده نمی‌شود.
   دکمهٔ اصلی فاز ۱ را ثبت می‌کند (POST با چک‌لیست خالی = «زمان‌بندی ثبت شد،
-  گزارش در انتظار بازدید»)؛ برخلاف قبل، از این‌جا پرش به چک‌لیست نداریم —
+  گزارش در انتظار بازدید»)؛ از این‌جا پرش به چک‌لیست نداریم —
   چک‌لیست مالِ بعد از بازدید حضوری از مزرعه است.
 */
-import { ArrowRight, CalendarClock, Clock3, FolderKanban, MapPinned, MessageSquareText, Phone, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarClock, Clock3, Wheat, Droplets, MapPinned, MessageSquareText, Phone, UserRound, Info } from 'lucide-react'
 import { Button, Badge } from '../../components/ui'
-import { faMobile, faNum, faDigits, faDate } from '../../utils/format'
-import { VISIT_KINDS, VISIT_NEEDS, faVisitSlot, effectiveFarmerNotice } from './constants'
+import { faMobile, faNum, faDigits } from '../../utils/format'
+import { REVIEW_ITEMS, faVisitSlot, effectiveFarmerNotice } from './constants'
 import { SectionCard, WarnBanner, FieldRow } from './shared.jsx'
 
 export default function ReviewStep({ form, setForm, request, onBack, onConfirm, submitting = false, submitError = null }) {
@@ -18,8 +20,7 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
   const mapsUrl = hasCoords
     ? `https://www.google.com/maps/search/?api=1&query=${r.latitude},${r.longitude}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.landAddress ?? '')}`
-  const kindTitle = VISIT_KINDS.find((k) => k.code === form.visitKind)?.title ?? '—'
-  const chosenNeeds = VISIT_NEEDS.filter((n) => form.visitNeeds.includes(n.key))
+  const chosenReviewItems = REVIEW_ITEMS.filter((n) => form.reviewItems.includes(n.key))
 
   return (
     <div className="space-y-3">
@@ -30,14 +31,13 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
       {/* خلاصهٔ زمان‌بندی — تأیید نهایی انتخاب‌های فرم قبل، قبل از ثبت در سرور */}
       <SectionCard icon={CalendarClock} title="زمان‌بندی بازدید" subtitle="خلاصهٔ انتخاب‌های شما در فرم قبل">
         <div>
-          <FieldRow label="نوع بازدید">{kindTitle}</FieldRow>
           <FieldRow label="زمان بازدید">
             {form.scheduledAtUtc ? faVisitSlot(form.scheduledAtUtc) : <span className="text-red-500">ثبت نشده</span>}
           </FieldRow>
-          <FieldRow label="موارد مورد نیاز در بازدید" last>
-            {chosenNeeds.length > 0 ? (
+          <FieldRow label="موارد بررسی در بازدید" last>
+            {chosenReviewItems.length > 0 ? (
               <span className="flex flex-wrap justify-end gap-1.5">
-                {chosenNeeds.map((n) => (
+                {chosenReviewItems.map((n) => (
                   <Badge key={n.key} tone="gray">{n.title}</Badge>
                 ))}
               </span>
@@ -48,11 +48,12 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
         </div>
       </SectionCard>
 
+      {/* بخش ۱ فرم کشاورز — اطلاعات کشاورز */}
       <SectionCard icon={UserRound} title="اطلاعات کشاورز" subtitle="مشخصات فردی و راه ارتباطی">
         <div>
           <FieldRow label="نام و نام خانوادگی">{r.farmerFullName ?? '—'}</FieldRow>
           {r.farmerNationalId && <FieldRow label="کد ملی">{faDigits(r.farmerNationalId)}</FieldRow>}
-          <FieldRow label="شماره تماس کشاورز" last>
+          <FieldRow label="تلفن همراه" last>
             <a href={`tel:${r.farmerMobile}`} className="inline-flex items-center gap-1.5 font-mono text-brand-700" dir="ltr">
               <Phone className="size-3.5" />
               {faMobile(r.farmerMobile)}
@@ -61,41 +62,62 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
         </div>
       </SectionCard>
 
-      <SectionCard icon={FolderKanban} title="مشخصات مزرعه" subtitle="مشخصات ملک و محصول">
+      {/* بخش ۲ فرم کشاورز — مشخصات زمین و کشت */}
+      <SectionCard icon={Wheat} title="مشخصات زمین و کشت" subtitle="بخش ۲ فرم درخواست — همان فیلدهای کشاورز">
         <div>
           <FieldRow label="کد رهگیری پرونده">
             <span className="font-mono" dir="ltr">{r.trackingCode}</span>
           </FieldRow>
-          <FieldRow label="آدرس مزرعه">{r.landAddress ?? '—'}</FieldRow>
-          <FieldRow label="مساحت کل">
-            {faNum(r.totalAreaHectares)} هکتار
-            {r.totalAreaHectares != null && (
+          {r.totalAreaHectares != null && (
+            <FieldRow label="مساحت کل زمین">
+              {faNum(r.totalAreaHectares)} هکتار
               <span className="text-xs font-normal text-muted"> ({faNum(r.totalAreaHectares * 10000)} متر مربع)</span>
-            )}
-          </FieldRow>
-          {r.wheatAreaHectares != null && (
-            <FieldRow label="مساحت زیر کشت گندم">{faNum(r.wheatAreaHectares)} هکتار</FieldRow>
-          )}
-          {/* این دو فیلد از endpoint جزئیات بک‌اند می‌آیند؛ تا آن زمان مخفی می‌مانند */}
-          {r.cropTitle && <FieldRow label="نوع محصول">{r.cropTitle}</FieldRow>}
-          {r.plantedAtUtc && <FieldRow label="تاریخ کاشت">{faDate(r.plantedAtUtc)}</FieldRow>}
-          {r.needTitles?.length > 0 && (
-            <FieldRow label="نیازهای اعلام‌شده">
-              <span className="flex flex-wrap justify-end gap-1.5">
-                {r.needTitles.map((n) => (
-                  <Badge key={n} tone="gray">{n}</Badge>
-                ))}
-              </span>
             </FieldRow>
           )}
+          {r.wheatAreaHectares != null && (
+            <FieldRow label="سطح زیر کشت گندم">{faNum(r.wheatAreaHectares)} هکتار</FieldRow>
+          )}
+          {r.landOwnershipTitle && <FieldRow label="مالکیت زمین">{r.landOwnershipTitle}</FieldRow>}
+          {r.varietyTitle && <FieldRow label="رقم گندم">{r.varietyTitle}</FieldRow>}
+          {r.landAddress && <FieldRow label="نشانی دقیق زمین">{r.landAddress}</FieldRow>}
           {hasCoords && (
-            <FieldRow label="مختصات جغرافیایی">
+            <FieldRow label="مختصات مزرعه (اختیاری)" last>
               <span className="font-mono text-xs" dir="ltr">
                 {r.latitude}, {r.longitude}
               </span>
             </FieldRow>
           )}
-          <FieldRow label="وضعیت فعلی" last>{r.statusTitle ?? '—'}</FieldRow>
+        </div>
+      </SectionCard>
+
+      {/* بخش ۳ فرم کشاورز — وضعیت منابع زمین */}
+      {(r.soilTestStatusTitle || r.waterSourceTitle || r.waterAccessTitle || r.irrigationTypeTitle) && (
+        <SectionCard icon={Droplets} title="وضعیت منابع زمین" subtitle="بخش ۳ فرم درخواست — همان گزینه‌های فرم کشاورز">
+          <div>
+            {r.soilTestStatusTitle && <FieldRow label="وضعیت آزمون خاک">{r.soilTestStatusTitle}</FieldRow>}
+            {r.waterSourceTitle && <FieldRow label="منبع آب">{r.waterSourceTitle}</FieldRow>}
+            {r.waterAccessTitle && <FieldRow label="کیفیت دسترسی به آب">{r.waterAccessTitle}</FieldRow>}
+            {r.irrigationTypeTitle && <FieldRow label="روش آبیاری" last>{r.irrigationTypeTitle}</FieldRow>}
+          </div>
+        </SectionCard>
+      )}
+
+      {/* بخش ۴ فرم کشاورز — نیازها و توضیحات تکمیلی */}
+      <SectionCard icon={Info} title="نیازها و توضیحات تکمیلی" subtitle="بخش ۴ فرم درخواست">
+        <div>
+          <FieldRow label="نیازهای اعلام‌شده">
+            {r.needTitles?.length > 0 ? (
+              <span className="flex flex-wrap justify-end gap-1.5">
+                {r.needTitles.map((n) => (
+                  <Badge key={n} tone="gray">{n}</Badge>
+                ))}
+              </span>
+            ) : (
+              '—'
+            )}
+          </FieldRow>
+          {r.extraNote && <FieldRow label="توضیحات تکمیلی" last>{r.extraNote}</FieldRow>}
+          {!r.extraNote && <FieldRow label="وضعیت فعلی پرونده" last>{r.statusTitle ?? '—'}</FieldRow>}
         </div>
       </SectionCard>
 

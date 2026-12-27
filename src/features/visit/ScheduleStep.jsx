@@ -1,19 +1,20 @@
 /*
   فرم ۲ «زمان بازدید» — از فریم Zaman Bazdid فیگما:
-  کارت تماس کشاورز + نوع بازدید (حضوری/تلفنی) + چیپ تاریخ (۷ روز پیش‌رو) + چیپ ساعت
-  + کارت «موارد مورد نیاز در بازدید» + کارت پیام کشاورز/ایجنت + بنر + دکمه «ثبت زمان‌بندی و ادامه».
+  کارت تماس کشاورز (دیتای واقعی) + نوع بازدید (حضوری/تلفنی) + چیپ تاریخ (۷ روز پیش‌رو)
+  + چیپ ساعت + کارت «موارد بررسی در بازدید» (lookup مشترک `visit-review-items` بک‌اند؛
+  تا آماده‌شدن، پیش‌فرض فیگما) + کارت پیام کشاورز/ایجنت + بنر + دکمه «ثبت زمان‌بندی و ادامه».
   دکمه بک بالای صفحه در Container ویزارد مدیریت می‌شود (طبق نظر طراح).
 */
 import { CalendarClock, ClipboardList, MessageSquareText, Phone, UserRound } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { faMobile } from '../../utils/format'
-import { VISIT_HOURS, VISIT_KINDS, VISIT_NEEDS, effectiveFarmerNotice, tehranDay, tehranSlotToUtcIso } from './constants'
+import { VISIT_HOURS, VISIT_KINDS, REVIEW_ITEMS, effectiveFarmerNotice, tehranDay, tehranSlotToUtcIso } from './constants'
 import { SectionCard, WarnBanner, CheckRow, FieldLabel, OptionChip } from './shared.jsx'
 
 /* هفت روز پیش‌رو — یک‌بار برای کل رندر ساخته می‌شود */
 const DAYS = Array.from({ length: 7 }, (_, i) => tehranDay(i))
 
-export default function ScheduleStep({ form, setForm, request, onNext }) {
+export default function ScheduleStep({ form, setForm, request, onNext, reviewItems = REVIEW_ITEMS }) {
   const canContinue = form.scheduledDay !== null && form.scheduledHour !== null
   const selectedDay = form.scheduledDay !== null ? DAYS[form.scheduledDay] : null
   /* ISO زندهٔ زمان انتخابی — پیام خودکار همیشه با همین زمان ساخته می‌شود */
@@ -23,10 +24,10 @@ export default function ScheduleStep({ form, setForm, request, onNext }) {
       : form.scheduledAtUtc
   const noticePreview = effectiveFarmerNotice({ ...form, scheduledAtUtc: liveIso }, request)
 
-  const toggleNeed = (key) =>
+  const toggleReviewItem = (key) =>
     setForm((f) => ({
       ...f,
-      visitNeeds: f.visitNeeds.includes(key) ? f.visitNeeds.filter((k) => k !== key) : [...f.visitNeeds, key],
+      reviewItems: f.reviewItems.includes(key) ? f.reviewItems.filter((k) => k !== key) : [...f.reviewItems, key],
     }))
 
   return (
@@ -111,15 +112,16 @@ export default function ScheduleStep({ form, setForm, request, onNext }) {
         )}
       </SectionCard>
 
-      <SectionCard icon={ClipboardList} title="موارد مورد نیاز در بازدید" subtitle="چک‌لیست آماده‌سازی کارشناس">
+      {/* کارت «موارد بررسی در بازدید» — گزینه‌ها از lookup مشترک بک‌اند (بدون تناقض) */}
+      <SectionCard icon={ClipboardList} title="موارد بررسی در بازدید" subtitle="چک‌لیست آماده‌سازی کارشناس">
         <div>
-          {VISIT_NEEDS.map((need, i) => (
+          {reviewItems.map((item, i) => (
             <CheckRow
-              key={need.key}
-              label={need.title}
-              checked={form.visitNeeds.includes(need.key)}
-              onToggle={() => toggleNeed(need.key)}
-              last={i === VISIT_NEEDS.length - 1}
+              key={item.key}
+              label={item.title}
+              checked={form.reviewItems.includes(item.key)}
+              onToggle={() => toggleReviewItem(item.key)}
+              last={i === reviewItems.length - 1}
             />
           ))}
         </div>
