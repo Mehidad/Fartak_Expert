@@ -16,7 +16,7 @@ import {
   getHandoffRole,
   getHandoffFullName,
 } from '../lib/auth'
-import { LOGIN_URL, FORCE_MOCK } from '../lib/config'
+import { LOGIN_URL } from '../lib/config'
 
 const AuthContext = createContext(null)
 
@@ -25,12 +25,6 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     captureTokenFromUrl()
-
-    /* حالت نمایشی (بدون بک‌اند): خودکار کارشناس فرضی */
-    if (FORCE_MOCK) {
-      setState({ status: 'ok', user: { fullName: 'مهندس کریمی', role: 'Expert', demo: true } })
-      return
-    }
 
     const token = getAccessToken()
     if (!token) {

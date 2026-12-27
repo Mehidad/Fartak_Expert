@@ -21,7 +21,7 @@ import NotificationsScreen from './features/notifications/NotificationsScreen.js
 import PlaceholderScreen from './features/misc/PlaceholderScreen.jsx'
 import AccessDenied from './features/misc/AccessDenied.jsx'
 import { useHashRoute } from './lib/useHashRoute.js'
-import { data, isDemoMode } from './lib/provider'
+import { data } from './lib/provider'
 import { PAGE_SIZE_NOTIFICATIONS } from './lib/config'
 
 export default function App() {
@@ -74,7 +74,7 @@ function Shell() {
     /* #/file/{id} — صفحه جزئیات پرونده */
     screen = <FileDetailsScreen id={route.slice('/file/'.length)} />
   } else if (route.startsWith('/visit/')) {
-    /* #/visit/{id}?step=N — جریان ۴ فرمی ثبت بازدید */
+    /* #/visit/{id}?step=N — جریان ثبت بازدید */
     const [visitId, visitQuery] = route.slice('/visit/'.length).split('?')
     screen = <VisitWizardScreen id={visitId} query={visitQuery ?? ''} />
   } else {
@@ -101,11 +101,6 @@ function Shell() {
     <div className="min-h-dvh">
       <div className="app-frame relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface">
         <AppHeader unreadCount={unread} />
-        {isDemoMode() && (
-          <p className="border-b border-gold-200/70 bg-gold-100/80 px-5 py-2 text-center text-[10px] font-black text-gold-700">
-            حالت نمایشی — بک‌اند متصل نیست و داده‌ها آزمایشی است
-          </p>
-        )}
         <main key={route} className="screen-enter w-full flex-1 px-5 pb-36 pt-4">
           {screen}
         </main>

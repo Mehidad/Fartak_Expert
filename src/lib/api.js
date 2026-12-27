@@ -19,8 +19,8 @@ export class ApiError extends Error {
   }
 }
 
-/* خطای شبکه (بک‌اند در دسترس نیست) — provider با این حالت به mock سوئیچ می‌کند */
-const networkError = () => Object.assign(new Error('بک‌اند در دسترس نیست'), { isNetworkError: true })
+/* خطای شبکه (بک‌اند در دسترس نیست) — بدون هیچ جایگزین mock، خطای واقعی به بالا پرتاب می‌شود */
+const networkError = () => Object.assign(new Error('اتصال به سرور فرتاک برقرار نشد؛ اینترنت یا سرور را بررسی کنید.'), { isNetworkError: true })
 
 async function tryRefresh() {
   const refreshToken = getRefreshToken()
@@ -87,34 +87,44 @@ export const api = {
 
   /*
     جزئیات کامل یک پرونده (نیازمندی بک‌اند — GET /api/experts/me/requests/{id}).
-    فیلدهای تازه نسبت به لیست: cropTitle، plantedAtUtc، latitude، longitude،
-    farmerNationalId، nextVisitAtUtc — اگر هنوز آماده نبود، provider از روی لیست می‌سازد.
+    شکل پاسخ باید همان SupplyRequestDetailDto بک‌اند باشد؛ همهٔ آیتم‌هایی که
+    کشاورز در فرم پر کرده (مساحت کل زمین، سطح زیر کشت گندم، مالکیت زمین، رقم گندم،
+    نشانی زمین، وضعیت آزمون خاک، منبع آب، کیفیت دسترسی به آب، روش آبیاری، نیازها،
+    توضیحات تکمیلی، مختصات) در همین DTO هست — فرانت هیچ فیلد اضافه‌ای نمی‌خواهد
+    (بدون شوری خاک و بدون فیلد خارج از فرم کشاورز). اگر هنوز آماده نبود، provider
+    از روی آیتم واقعی لیست می‌سازد (detailComplete:false) و ردیف‌های خالی مخفی می‌شوند.
   */
   fileDetail: (id) => request(`/api/experts/me/requests/${id}`),
 
   /*
     ثبت بازدید کارشناس (نیازمندی بک‌اند — POST /api/experts/me/requests/{id}/visits).
-    بدنه: { growthStageCode, growthStageTitle, statusNotes, scheduledAtUtc, visitKind,
-            visitNeedKeys, reviewNotes, farmerNotice,
+    بدنه: { statusOptionCode, statusOptionTitle, statusNotes, recommendedAttachments[],
+            scheduledAtUtc, visitKind, reviewItemKeys[], farmerNotice, reviewNotes,
             checklistItems[{key,checked,condition}],
             checklistNotes, photos[{fileName,contentType,dataBase64}] }
+
+    statusOptionCode/Title — «وضعیت جدید پرونده» فرم ۱؛ گزینه‌ها از lookup مشترک
+    request-status-options بک‌اند می‌آید (کد + عنوان با هم ارسال می‌شود تا به lookup
+    سمت بک‌اند وصل شود).
+    recommendedAttachments — ضمیمه‌های پیشنهادی کارشناس (farm_photos / soil_sampling).
+    reviewItemKeys — «موارد بررسی در بازدید» فرم ۲؛ گزینه‌ها از lookup مشترک
+    visit-review-items بک‌اند می‌آید.
 
     farmerNotice — توضیح مختصر برای کشاورز و ایجنت کشاورز؛ بک‌اند با ثبت زمان،
     همین متن را برای هر دو ارسال می‌کند (اعلان + پیامک) و وضعیت تأییدشان
     «در انتظار تأیید» ذخیره می‌شود تا با تأیید یا درخواست تغییر زمان به‌روز شود.
 
-    پاسخ: { requestId, trackingCode, statusCode, scheduledAtUtc, reportCompleted,
+    پاسخ: { requestId, trackingCode, statusCode, scheduledAtUtc,
             approvals[{role, roleTitle, status, statusTitle}], submittedAtUtc }
 
     جریان دو فازی UI — هر دو فاز با همین endpoint:
     - فاز زمان‌بندی (پیش از بازدید مزرعه): بدنهٔ کامل با checklistItems خالی و
-      checklistNotes و photos تهی — یعنی «زمان‌بندی ثبت شد، گزارش در انتظار بازدید».
+      checklistNotes و photos تهی — یعنی «زمان‌بندی ثبت شد، منتظر تأیید کشاورز».
     - فاز گزارش میدانی (پس از بازدید): همان endpoint با بدنهٔ کامل (چک‌لیست + عکس‌ها).
       بک‌اند اگر برای همین پرونده بازدیدِ بدون‌گزارشی دارد، همان رکورد را به‌روزرسانی
       کند (upsert) نه اینکه رکورد دوم بسازد.
 
-    قرارداد کامل بک‌اند (entity + endpointهای تأیید/تغییر زمان + اعلان‌ها) در
-    docs/expert-visit-scheduling-feature.md مخزن Fartak (بک‌اند) مستند شده است.
+    قرارداد کامل بک‌اند در docs/BACKEND_API.md مخزن همین پرونده مستند شده است.
   */
   createVisit: (requestId, payload) =>
     request(`/api/experts/me/requests/${requestId}/visits`, { method: 'POST', body: payload }),
