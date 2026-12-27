@@ -88,3 +88,35 @@ export const faVisitSlot = (iso) =>
   iso
     ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', dateStyle: 'full', timeStyle: 'short' }).format(new Date(iso))
     : '—'
+
+/*
+  پیام «توضیح مختصر» برای کشاورز و ایجنت کشاورز — بعد از ثبت زمان بازدید،
+  این متن با اعلان (و پیامک) برای هر دو ارسال می‌شود؛ آن‌ها می‌توانند زمان را
+  تأیید کنند یا درخواست تغییر زمان بدهند (مطابق جریان فیگما).
+*/
+export const farmerNoticeText = (request, iso) => {
+  const farmer = request?.farmerFullName ? `${request.farmerFullName} عزیز` : 'کشاورز عزیز'
+  const code = request?.trackingCode ? ` (پروندهٔ ${request.trackingCode})` : ''
+  const slot = iso ? faVisitSlot(iso) : 'زمانی که کارشناس ثبت می‌کند'
+  return (
+    `${farmer}؛ کارشناس فرتاک برای بازدید مزرعهٔ شما${code} زمان «${slot}» را ثبت کرد. ` +
+    'لطفاً این زمان را بررسی کنید: اگر مناسب است آن را تأیید بفرمایید؛ در غیر این صورت درخواست تغییر زمان بدهید تا زمان جدیدی هماهنگ شود.'
+  )
+}
+
+/*
+  متن نهایی پیام: اگر کارشناس متن را ویرایش کرده باشد همان استفاده می‌شود؛
+  در غیر این صورت قالب خودکار با زمان انتخابیِ فعلی ساخته می‌شود
+  (به همین دلیل پیام همیشه با زمان واقعی ثبت‌شده هم‌خوان است).
+*/
+export const effectiveFarmerNotice = (form = {}, request = null) =>
+  form.farmerNoticeEdited && form.farmerNotice?.trim()
+    ? form.farmerNotice
+    : farmerNoticeText(request, form.scheduledAtUtc ?? request?.nextVisitAtUtc ?? null)
+
+/* برچسب وضعیت تأیید زمان از سوی کشاورز/ایجنت — وقتی بک‌اند بدهد نمایش داده می‌شود */
+export const APPROVAL_TITLES = {
+  pending: 'در انتظار تأیید کشاورز',
+  approved: 'زمان از سوی کشاورز تأیید شد',
+  change_requested: 'کشاورز درخواست تغییر زمان داده است',
+}

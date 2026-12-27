@@ -1,13 +1,13 @@
 /*
   فرم ۲ «زمان بازدید» — از فریم Zaman Bazdid فیگما:
   کارت تماس کشاورز + نوع بازدید (حضوری/تلفنی) + چیپ تاریخ (۷ روز پیش‌رو) + چیپ ساعت
-  + کارت «موارد مورد نیاز در بازدید» + بنر + دکمه «ثبت زمان‌بندی و ادامه».
+  + کارت «موارد مورد نیاز در بازدید» + کارت پیام کشاورز/ایجنت + بنر + دکمه «ثبت زمان‌بندی و ادامه».
   دکمه بک بالای صفحه در Container ویزارد مدیریت می‌شود (طبق نظر طراح).
 */
-import { CalendarClock, ClipboardList, Phone, UserRound } from 'lucide-react'
+import { CalendarClock, ClipboardList, MessageSquareText, Phone, UserRound } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { faMobile } from '../../utils/format'
-import { VISIT_HOURS, VISIT_KINDS, VISIT_NEEDS, tehranDay } from './constants'
+import { VISIT_HOURS, VISIT_KINDS, VISIT_NEEDS, effectiveFarmerNotice, tehranDay, tehranSlotToUtcIso } from './constants'
 import { SectionCard, WarnBanner, CheckRow, FieldLabel, OptionChip } from './shared.jsx'
 
 /* هفت روز پیش‌رو — یک‌بار برای کل رندر ساخته می‌شود */
@@ -16,6 +16,12 @@ const DAYS = Array.from({ length: 7 }, (_, i) => tehranDay(i))
 export default function ScheduleStep({ form, setForm, request, onNext }) {
   const canContinue = form.scheduledDay !== null && form.scheduledHour !== null
   const selectedDay = form.scheduledDay !== null ? DAYS[form.scheduledDay] : null
+  /* ISO زندهٔ زمان انتخابی — پیام خودکار همیشه با همین زمان ساخته می‌شود */
+  const liveIso =
+    form.scheduledDay != null && form.scheduledHour != null
+      ? tehranSlotToUtcIso(tehranDay(form.scheduledDay), form.scheduledHour)
+      : form.scheduledAtUtc
+  const noticePreview = effectiveFarmerNotice({ ...form, scheduledAtUtc: liveIso }, request)
 
   const toggleNeed = (key) =>
     setForm((f) => ({
@@ -119,8 +125,27 @@ export default function ScheduleStep({ form, setForm, request, onNext }) {
         </div>
       </SectionCard>
 
+      <SectionCard
+        icon={MessageSquareText}
+        title="پیام برای کشاورز و ایجنت کشاورز"
+        subtitle="پس از ثبت، این توضیح برای کشاورز و ایجنت او ارسال می‌شود؛ آن‌ها زمان را تأیید یا درخواست تغییر می‌دهند"
+      >
+        <textarea
+          rows={4}
+          value={noticePreview}
+          onChange={(e) => setForm((f) => ({ ...f, farmerNotice: e.target.value, farmerNoticeEdited: true }))}
+          placeholder="توضیح مختصر برای کشاورز و ایجنت…"
+          className="w-full resize-none rounded-2xl border border-line bg-white p-3.5 text-[13px] leading-relaxed outline-none transition placeholder:text-muted focus:border-brand-400"
+        />
+        {!form.farmerNoticeEdited && (
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+            متن بالا به‌صورت خودکار از زمان انتخابی شما ساخته می‌شود؛ می‌توانید قبل از ثبت آن را ویرایش کنید.
+          </p>
+        )}
+      </SectionCard>
+
       <WarnBanner icon={CalendarClock}>
-        پس از ثبت زمان، کشاورز از برنامه بازدید مطلع می‌شود؛ لطفاً پیش از انتخاب، هماهنگی تلفنی را انجام دهید.
+        پس از ثبت زمان، پیام حاوی توضیح برای کشاورز و ایجنت کشاورز ارسال می‌شود تا زمان را بررسی کنند؛ تأییدشان یا درخواست تغییر زمان در اعلان‌ها نمایش داده می‌شود.
       </WarnBanner>
 
       <Button variant="primary" full size="lg" className="mt-4" disabled={!canContinue} onClick={onNext}>

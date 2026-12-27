@@ -1,15 +1,15 @@
 /*
   فرم ۳ «بررسی اطلاعات» — آخرین فرم فاز ۱ (قبل از بازدید مزرعه):
-  خلاصهٔ زمان‌بندی + کارت اطلاعات کشاورز + کارت مشخصات مزرعه + مسیریابی + یادداشت —
+  خلاصهٔ زمان‌بندی + کارت اطلاعات کشاورز + کارت مشخصات مزرعه + مسیریابی + کارت پیام + یادداشت —
   همه از دیتای واقعی پرونده (GET /api/experts/me/requests/{id}).
   دکمهٔ اصلی فاز ۱ را ثبت می‌کند (POST با چک‌لیست خالی = «زمان‌بندی ثبت شد،
   گزارش در انتظار بازدید»)؛ برخلاف قبل، از این‌جا پرش به چک‌لیست نداریم —
   چک‌لیست مالِ بعد از بازدید حضوری از مزرعه است.
 */
-import { ArrowRight, CalendarClock, Clock3, FolderKanban, MapPinned, Phone, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarClock, Clock3, FolderKanban, MapPinned, MessageSquareText, Phone, UserRound } from 'lucide-react'
 import { Button, Badge } from '../../components/ui'
 import { faMobile, faNum, faDigits, faDate } from '../../utils/format'
-import { VISIT_KINDS, VISIT_NEEDS, faVisitSlot } from './constants'
+import { VISIT_KINDS, VISIT_NEEDS, faVisitSlot, effectiveFarmerNotice } from './constants'
 import { SectionCard, WarnBanner, FieldRow } from './shared.jsx'
 
 export default function ReviewStep({ form, setForm, request, onBack, onConfirm, submitting = false, submitError = null }) {
@@ -86,8 +86,8 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
                   <Badge key={n} tone="gray">{n}</Badge>
                 ))}
               </span>
-            </FieldRow>
-          )}
+            )}
+          </FieldRow>
           {hasCoords && (
             <FieldRow label="مختصات جغرافیایی">
               <span className="font-mono text-xs" dir="ltr">
@@ -115,6 +115,21 @@ export default function ReviewStep({ form, setForm, request, onBack, onConfirm, 
           </span>
         </span>
       </a>
+
+      {/* کارت پیام — همان متنی که برای کشاورز و ایجنت ارسال می‌شود (مطابق فیگما، بازبینی نهایی پیش از ثبت) */}
+      <SectionCard
+        icon={MessageSquareText}
+        title="پیام ارسالی به کشاورز و ایجنت"
+        subtitle="با تأیید، این توضیح برای هر دو ارسال و زمان برای آن‌ها قابل تأیید/درخواست تغییر می‌شود"
+      >
+        <p className="rounded-2xl bg-brand-50/70 p-3.5 text-[13px] font-medium leading-relaxed text-ink ring-1 ring-brand-200/50">
+          {effectiveFarmerNotice(form, r)}
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <Badge tone="gray">کشاورز: در انتظار تأیید</Badge>
+          <Badge tone="gray">ایجنت کشاورز: در انتظار تأیید</Badge>
+        </div>
+      </SectionCard>
 
       <SectionCard icon={UserRound} title="یادداشت تکمیلی کارشناس" subtitle="اختیاری — مغایرت‌ها یا نکات بررسی">
         <textarea
