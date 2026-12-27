@@ -1,58 +1,72 @@
 /*
-  فرم ۱ «ثبت وضعیت» — دقیقاً از فریم Sabt Vaziat فیگما:
-  بنر هشدار طلایی + کارت مرحله رشد (رادیو) + یادداشت + نیازهای اعلام‌شده کشاورز (دیتای واقعی).
+  فرم ۱ «ثبت وضعیت» — مطابق فریم Sabt Vaziat فیگما:
+  کارت «وضعیت جدید پرونده» (رادیو — گزینه‌ها از lookup مشترک `request-status-options`
+  بک‌اند می‌آید؛ تا آماده‌شدن، همان پیش‌فرض فیگما) + کارت «توضیحات تکمیلی»
+  + کارت «ضمیمه‌های پیشنهادی» (چک‌باکس فیگما).
+  هیچ آیتمی خارج از این فریم (مثل «مرحله رشد گندم») وجود ندارد — بدون تناقض با فرم کشاورز.
   دکمه «ثبت وضعیت و ادامه» ذخیره در state ویزارد و می‌رود فرم ۲.
-  فاز ۱ جریان: ثبت وضعیت → زمان‌بندی؛ چک‌لیست گزارش میدانی مالِ بعد از بازدید مزرعه است.
 */
-import { ClipboardList, MessageSquareText, Sparkles } from 'lucide-react'
-import { Button, Badge } from '../../components/ui'
-import { GROWTH_STAGES } from './constants'
-import { SectionCard, WarnBanner, RadioRow } from './shared.jsx'
+import { ClipboardList, MessageSquareText, Paperclip } from 'lucide-react'
+import { Button } from '../../components/ui'
+import { REQUEST_STATUS_OPTIONS, RECOMMENDED_ATTACHMENTS } from './constants'
+import { SectionCard, WarnBanner, RadioRow, CheckRow } from './shared.jsx'
 
-export default function StatusStep({ form, setForm, request, onNext }) {
-  const canContinue = form.growthStage !== null
+export default function StatusStep({ form, setForm, request, onNext, statusOptions = REQUEST_STATUS_OPTIONS }) {
+  const canContinue = form.statusOption !== null
+
+  const toggleAttachment = (key) =>
+    setForm((f) => ({
+      ...f,
+      recommendedAttachments: f.recommendedAttachments.includes(key)
+        ? f.recommendedAttachments.filter((k) => k !== key)
+        : [...f.recommendedAttachments, key],
+    }))
 
   return (
     <div className="space-y-3">
-      <WarnBanner icon={Sparkles}>
-        پس از ثبت وضعیت مزرعه، زمان‌بندی بازدید را ثبت کنید؛ گزارش چک‌لیست میدانی پس از بازدید حضوری از مزرعه تکمیل می‌شود.
+      <WarnBanner icon={ClipboardList}>
+        پس از ثبت وضعیت پرونده، زمان‌بندی بازدید را در فرم بعدی ثبت کنید؛ گزارش میدانی پس از بازدید حضوری از مزرعه تکمیل می‌شود.
       </WarnBanner>
 
-      <SectionCard icon={ClipboardList} title="مرحله رشد فعلی گندم" subtitle="مطابق مشاهده میدانی خود انتخاب کنید">
+      {/* کارت «وضعیت جدید پرونده» — دقیقاً مطابق فیگما */}
+      <SectionCard icon={ClipboardList} title="وضعیت جدید پرونده" subtitle="وضعیت بررسی این درخواست را انتخاب کنید">
         <div>
-          {GROWTH_STAGES.map((stage, i) => (
+          {statusOptions.map((opt, i) => (
             <RadioRow
-              key={stage.code}
-              label={stage.title}
-              checked={form.growthStage === stage.code}
-              onSelect={() => setForm((f) => ({ ...f, growthStage: stage.code }))}
-              last={i === GROWTH_STAGES.length - 1}
+              key={opt.code}
+              label={opt.title}
+              checked={form.statusOption === opt.code}
+              onSelect={() => setForm((f) => ({ ...f, statusOption: opt.code }))}
+              last={i === statusOptions.length - 1}
             />
           ))}
         </div>
       </SectionCard>
 
-      <SectionCard icon={MessageSquareText} title="یادداشت وضعیت مزرعه" subtitle="اختیاری — برای توضیح اقدامات و مشکلات">
+      {/* کارت «توضیحات تکمیلی» — مطابق فیگما */}
+      <SectionCard icon={MessageSquareText} title="توضیحات تکمیلی" subtitle="اختیاری — شرح وضعیت و ملاحظات بررسی">
         <textarea
           rows={4}
           value={form.statusNotes}
           onChange={(e) => setForm((f) => ({ ...f, statusNotes: e.target.value }))}
-          placeholder="شرح وضعیت فعلی مزرعه، اقدامات انجام‌شده و مشکلات موجود را بنویسید…"
+          placeholder="شرح وضعیت فعلی پرونده، اقدامات انجام‌شده و ملاحظات موردنیاز را وارد کنید…"
           className="w-full resize-none rounded-2xl border border-line bg-white p-3.5 text-sm leading-relaxed outline-none transition placeholder:text-muted focus:border-brand-400"
         />
       </SectionCard>
 
-      {/* نیازهای اعلام‌شده کشاورز — دیتای واقعی پرونده، نه داده ثابت */}
-      <SectionCard icon={Sparkles} iconTone="bg-gold-100 text-gold-600" title="نیازهای اعلام‌شده کشاورز" subtitle="در درخواست اولیه ثبت شده است">
-        {request?.needTitles?.length > 0 ? (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {request.needTitles.map((n) => (
-              <Badge key={n} tone="gray">{n}</Badge>
-            ))}
-          </div>
-        ) : (
-          <p className="py-2 text-xs text-muted">نیازی ثبت نشده است.</p>
-        )}
+      {/* کارت «ضمیمه‌های پیشنهادی» — مطابق فیگما؛ همراه ثبت زمان برای کشاورز/ایجنت ارسال می‌شود */}
+      <SectionCard icon={Paperclip} title="ضمیمه‌های پیشنهادی" subtitle="مدارک و اقداماتی که برای این بازدید توصیه می‌شود">
+        <div>
+          {RECOMMENDED_ATTACHMENTS.map((att, i) => (
+            <CheckRow
+              key={att.key}
+              label={att.title}
+              checked={form.recommendedAttachments.includes(att.key)}
+              onToggle={() => toggleAttachment(att.key)}
+              last={i === RECOMMENDED_ATTACHMENTS.length - 1}
+            />
+          ))}
+        </div>
       </SectionCard>
 
       <Button variant="primary" full size="lg" className="mt-4" disabled={!canContinue} onClick={onNext}>

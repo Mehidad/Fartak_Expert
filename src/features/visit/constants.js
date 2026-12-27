@@ -1,43 +1,55 @@
 /*
-  ثابت‌های جریان «ثبت بازدید» — متن‌ها و کدها یک‌جا، تا بعداً وقتی بک‌اند
-  جدول lookup مراحل رشد را داد، فقط همین فایل عوض شود.
+  ثابت‌های جریان «ثبت وضعیت و زمان‌بندی بازدید».
 
-  نگاشت کد → متن دقیقاً در payload ارسالی به بک‌اند هم می‌آید
-  (هم code و هم title)، تا بک‌اند به lookup سمت خودش وصل کند.
+  قاعدهٔ طلایی (بدون تناقض): آیتم‌هایی که کارشناس می‌بیند و پر می‌کند فقط از دو منبع می‌آیند:
+  ۱) دیتای واقعی پرونده = همان فیلدهایی که کشاورز در فرم درخواست پر کرده
+     (بخش‌های ۲/۳/۴ فرم: مساحت کل زمین، سطح زیر کشت گندم، مالکیت زمین، رقم گندم،
+      نشانی زمین، وضعیت آزمون خاک، منبع آب، کیفیت دسترسی به آب، روش آبیاری،
+      نیازها و توضیحات تکمیلی) — هیچ آیتم اضافه‌ای مثل «شوری خاک» وجود ندارد.
+  ۲) جدول lookup مشترک بک‌اند (GET /api/lookups/groups/{group}) — یعنی گزینه‌های
+     فرم کارشناس از همان جدولی می‌آید که فرم کشاورز استفاده می‌کند.
+
+  فهرست‌های پایین فقط «پیش‌فرضِ موقت»اند تا بک‌اند lookup را نداده؛ به محض آماده‌شدن
+  lookup، متن واقعی جدول نمایش داده می‌شود (بدون تغییر فرانت).
 */
 
-/* فرم ۱ — مراحل رشد گندم (مطابق مراحل استاندارد زراعی) */
-export const GROWTH_STAGES = [
-  { code: 'germination', title: 'جوانه‌زنی (خروج بذر از خاک)' },
-  { code: 'tillering', title: 'پنجه‌زنی' },
-  { code: 'stem_elongation', title: 'ساقه‌روی' },
-  { code: 'booting', title: 'تشکیل غلاف خوشه (بوتینگ)' },
-  { code: 'heading', title: 'خوشه‌دهی و گلدهی' },
-  { code: 'ripening', title: 'رسیدگی و پر شدن دانه' },
+/*
+  فرم ۱ — گزینه‌های «وضعیت جدید پرونده» (رادیو ثبت وضعیت؛ مطابق فیگما Sabt Vaziat).
+  پیش‌فرض موقت → lookup group: request-status-options
+*/
+export const REQUEST_STATUS_OPTIONS = [
+  { code: 'needs_more_info', title: 'نیاز به تکمیل اطلاعات' },
+  { code: 'info_complete', title: 'اطلاعات تکمیل شد' },
+  { code: 'needs_decision', title: 'نیاز به تصمیم‌گیری' },
+  { code: 'needs_visit', title: 'نیاز به بازدید برای مشاهده کامل' },
+  { code: 'needs_initial_inspection', title: 'نیاز به معاینه اولیه' },
 ]
 
-/* فرم ۲ — نوع بازدید */
-export const VISIT_KINDS = [
-  { code: 'in_person', title: 'بازدید حضوری' },
-  { code: 'phone', title: 'بازدید تلفنی' },
+/* فرم ۱ — ضمیمه‌های پیشنهادی کارشناس برای پرونده/بازدید (چک‌باکس فیگما) */
+export const RECOMMENDED_ATTACHMENTS = [
+  { key: 'farm_photos', title: 'تصویر محیط مزرعه' },
+  { key: 'soil_sampling', title: 'نمونه‌برداری خاک' },
 ]
 
-/* فرم ۲ — موارد مورد نیاز در بازدید */
-export const VISIT_NEEDS = [
-  { key: 'germination_check', title: 'بررسی جوانه‌زنی و یکنواختی کشت' },
-  { key: 'photos', title: 'اخذ عکس از مزرعه و مستندسازی' },
-  { key: 'pest_status', title: 'تعیین وضعیت آفات و بیماری‌ها' },
-  { key: 'irrigation_status', title: 'تعیین وضعیت آبیاری و رطوبت خاک' },
-  { key: 'other', title: 'سایر موارد' },
+/*
+  فرم ۲ — «موارد بررسی در بازدید» (چک‌باکس فیگما Zaman Bazdid).
+  پیش‌فرض موقت → lookup group: visit-review-items
+*/
+export const REVIEW_ITEMS = [
+  { key: 'growth_status', title: 'وضعیت رشد، رطوبت و یکنواختی گیاه' },
+  { key: 'pests_weeds', title: 'آفات، بیماری‌ها و علف‌های هرز' },
+  { key: 'soil_condition', title: 'وضعیت خاک و رطوبت زمین' },
+  { key: 'irrigation_check', title: 'وضعیت آبیاری و منابع آب' },
+  { key: 'area_check', title: 'مساحت و مرزهای مزرعه' },
 ]
 
-/* فرم ۴ — چک‌لیست بازدید میدانی */
+/* فرم ۴ (فاز گزارش میدانی) — چک‌لیست بازدید حضوری؛ کلیدها ثابت می‌مانند تا قرارداد بک‌اند نشکند */
 export const CHECKLIST_ITEMS = [
   { key: 'seed_condition', title: 'وضعیت بذر و جوانه‌زنی' },
   { key: 'pests', title: 'آفات و بیماری‌ها' },
   { key: 'uniformity', title: 'یکنواختی کشت و رشد بوته' },
   { key: 'weeds', title: 'کنترل علف‌های هرز' },
-  { key: 'equipment', title: 'تجهیزات آبیاری و خدمات سال' },
+  { key: 'equipment', title: 'تجهیزات آبیاری و تسهیلات مزرعه' },
 ]
 
 /* فرم ۴ — وضعیت هر آیتم چک‌لیست (سلکت «مناسب/متوسط/نامناسب» فیگما) */
@@ -45,6 +57,12 @@ export const CHECKLIST_CONDITIONS = [
   { code: 'good', title: 'مناسب' },
   { code: 'medium', title: 'متوسط' },
   { code: 'bad', title: 'نامناسب' },
+]
+
+/* فرم ۲ — نوع بازدید */
+export const VISIT_KINDS = [
+  { code: 'in_person', title: 'بازدید حضوری' },
+  { code: 'phone', title: 'بازدید تلفنی' },
 ]
 
 /* فرم ۲ — ساعت‌های پیشنهادی بازدید (به وقت تهران) */
